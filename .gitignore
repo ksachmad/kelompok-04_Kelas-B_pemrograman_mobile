@@ -1,3 +1,9 @@
 
 # FVM Version Cache
 .fvm/
+
+# Firebase tools (Node)
+firebase/node_modules/
+
+.dart_tool/
+build/
