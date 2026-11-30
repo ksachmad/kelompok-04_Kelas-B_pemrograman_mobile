@@ -13,4 +13,10 @@ class AppPrefs {
   /// Permission priming hanya ditampilkan sekali, saat pertama menekan "Ikuti beasiswa".
   bool get izinNotifSudahDitanya => _prefs.getBool(_izinNotifDitanya) ?? false;
   Future<void> tandaiIzinNotifDitanya() => _prefs.setBool(_izinNotifDitanya, true);
+
+  static const _topikFcm = 'topik_fcm';
+
+  /// Kode negara yang topic FCM-nya sedang di-subscribe di HP ini.
+  Set<String> get topikFcm => {...?_prefs.getStringList(_topikFcm)};
+  Future<void> setTopikFcm(Set<String> kode) => _prefs.setStringList(_topikFcm, kode.toList());
 }

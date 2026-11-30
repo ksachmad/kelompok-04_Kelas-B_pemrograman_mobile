@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- primary: warna aksen ikon notifikasi -->
+    <color name="notifikasi_aksen">#2E4BD6</color>
+</resources>

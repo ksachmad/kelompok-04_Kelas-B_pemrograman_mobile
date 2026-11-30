@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
@@ -12,6 +13,7 @@ import '../../data/repositories/negara_repository.dart';
 import '../../data/sources/countries_api.dart';
 import '../../data/sources/frankfurter_api.dart';
 import '../../data/sources/kampus_dataset.dart';
+import '../notifikasi/fcm_service.dart';
 import '../notifikasi/notifikasi_service.dart';
 import '../prefs/app_prefs.dart';
 
@@ -24,11 +26,13 @@ Future<void> setupLocator() async {
 
   final notifikasi = NotifikasiService();
   final (prefs, _) = await (AppPrefs.load(), notifikasi.init()).wait;
+  final fcm = FcmService(FirebaseMessaging.instance, notifikasi, prefs)..init();
 
   getIt
     // Layanan perangkat
     ..registerSingleton<AppPrefs>(prefs)
     ..registerSingleton<NotifikasiService>(notifikasi)
+    ..registerSingleton<FcmService>(fcm)
     // Sumber data
     ..registerSingleton<FirebaseAuth>(auth)
     ..registerSingleton<FirebaseFirestore>(FirebaseFirestore.instance)

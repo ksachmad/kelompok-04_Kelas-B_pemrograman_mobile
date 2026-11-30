@@ -49,6 +49,16 @@ class NotifikasiService {
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings(_ikon)),
     );
+    // Kanal ini juga dipakai FCM saat aplikasi di latar belakang (lihat AndroidManifest),
+    // jadi harus sudah ada sebelum pesan pertama datang.
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        kanalInfo.channelId,
+        kanalInfo.channelName,
+        description: kanalInfo.channelDescription,
+        importance: Importance.high,
+      ),
+    );
   }
 
   Future<bool> get diizinkan async => await _android?.areNotificationsEnabled() ?? false;
