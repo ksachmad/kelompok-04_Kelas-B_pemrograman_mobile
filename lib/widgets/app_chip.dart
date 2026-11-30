@@ -26,10 +26,13 @@ class AppChip extends StatelessWidget {
           child: Container(
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: AppText.label.copyWith(color: selected ? Colors.white : AppColors.ink),
+            // widthFactor 1: lebar chip mengikuti teks, tidak melebar di dalam Wrap.
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: AppText.label.copyWith(color: selected ? Colors.white : AppColors.ink),
+              ),
             ),
           ),
         ),
