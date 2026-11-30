@@ -17,18 +17,23 @@ import '../../features/negara/negara_list_screen.dart';
 import '../../features/negara/pencarian_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/onboarding/onboarding_status.dart';
+import '../../features/onboarding/splash_gate.dart';
 import '../../features/onboarding/splash_screen.dart';
 import '../../features/profil/profil_screen.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
 import 'routes.dart';
 
-GoRouter createRouter(AuthProvider auth, OnboardingStatus onboarding) {
+GoRouter createRouter(AuthProvider auth, OnboardingStatus onboarding, SplashGate splash) {
   return GoRouter(
     initialLocation: Routes.splash,
-    refreshListenable: Listenable.merge([auth, onboarding]),
-    redirect: (context, state) =>
-        resolveRedirect(auth.state, state.matchedLocation, onboardingSelesai: onboarding.value),
+    refreshListenable: Listenable.merge([auth, onboarding, splash]),
+    redirect: (context, state) => resolveRedirect(
+      auth.state,
+      state.matchedLocation,
+      onboardingSelesai: onboarding.value,
+      splashSelesai: splash.value,
+    ),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),

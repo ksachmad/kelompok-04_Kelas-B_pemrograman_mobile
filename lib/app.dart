@@ -21,7 +21,7 @@ class StudiLuarApp extends StatefulWidget {
 
 class _StudiLuarAppState extends State<StudiLuarApp> {
   late final AuthProvider _auth = AuthProvider(getIt());
-  late final GoRouter _router = createRouter(_auth, getIt());
+  late final GoRouter _router = createRouter(_auth, getIt(), getIt());
 
   @override
   void dispose() {
