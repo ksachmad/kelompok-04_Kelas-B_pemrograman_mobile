@@ -38,8 +38,11 @@ class _StudiLuarAppState extends State<StudiLuarApp> {
         // Provider di bawah dibuat saat pertama kali dibaca (lazy).
         ChangeNotifierProvider(create: (_) => JelajahProvider(getIt(), getIt())..muat()),
         ChangeNotifierProvider(create: (_) => BeasiswaProvider(getIt())),
-        ChangeNotifierProvider(create: (_) => IncaranProvider(_auth, getIt())),
-        // Tidak lazy: pengingat lokal disinkronkan begitu pengguna login.
+        // Tidak lazy: topic FCM dan pengingat lokal disinkronkan begitu pengguna login.
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => IncaranProvider(_auth, getIt(), getIt()),
+        ),
         ChangeNotifierProvider(lazy: false, create: (_) => IkutiProvider(_auth, getIt(), getIt())),
       ],
       child: MaterialApp.router(
@@ -48,10 +51,8 @@ class _StudiLuarAppState extends State<StudiLuarApp> {
         theme: AppTheme.light(),
         routerConfig: _router,
         // Ikon status bar gelap di semua layar; splash menimpanya dengan ikon terang.
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppTheme.overlayDark,
-          child: child!,
-        ),
+        builder: (context, child) =>
+            AnnotatedRegion<SystemUiOverlayStyle>(value: AppTheme.overlayDark, child: child!),
         locale: const Locale('id'),
         supportedLocales: const [Locale('id'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

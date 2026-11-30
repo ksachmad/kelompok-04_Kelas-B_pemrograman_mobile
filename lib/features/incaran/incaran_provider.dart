@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/notifikasi/fcm_service.dart';
 import '../../core/state/ui_state.dart';
 import '../../core/utils/pesan_error.dart';
 import '../../data/models/incaran.dart';
@@ -10,15 +11,17 @@ import '../../data/models/kampus.dart';
 import '../../data/repositories/incaran_repository.dart';
 import '../auth/auth_provider.dart';
 
-/// Kampus incaran pengguna yang login. Mengikuti perubahan akun di [AuthProvider].
+/// Kampus incaran pengguna yang login. Mengikuti perubahan akun di [AuthProvider],
+/// dan menyamakan topic FCM `negara_<KODE>` dengan negara kampus incaran.
 class IncaranProvider extends ChangeNotifier {
-  IncaranProvider(this._auth, this._db) {
+  IncaranProvider(this._auth, this._db, this._fcm) {
     _auth.addListener(_onAuth);
     _onAuth();
   }
 
   final AuthProvider _auth;
   final FirebaseFirestore _db;
+  final FcmService _fcm;
   String? _uid;
   IncaranRepository? _repo;
   StreamSubscription<List<Incaran>>? _sub;
@@ -47,6 +50,7 @@ class IncaranProvider extends ChangeNotifier {
   void _onAuth() {
     final uid = _auth.user?.uid;
     if (uid == _uid) return;
+    final sebelumnya = _uid;
     _uid = uid;
     _sub?.cancel();
     _filter = null;
@@ -54,6 +58,8 @@ class IncaranProvider extends ChangeNotifier {
       _repo = null;
       _state = const UiSuccess([]);
       notifyListeners();
+      // Keluar dari akun: berhenti menerima info negara milik akun itu.
+      if (sebelumnya != null) unawaited(_fcm.sinkronkanTopik(const {}));
       return;
     }
     _repo = IncaranRepository(_db, uid);
@@ -68,6 +74,7 @@ class IncaranProvider extends ChangeNotifier {
       (list) {
         _state = UiSuccess(list);
         notifyListeners();
+        unawaited(_fcm.sinkronkanTopik({for (final i in list) i.kodeNegara}));
       },
       onError: (Object e) {
         _state = UiError(pesanError(e));
