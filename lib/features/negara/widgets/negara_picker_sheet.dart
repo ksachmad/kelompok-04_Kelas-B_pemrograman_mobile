@@ -4,14 +4,15 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/negara.dart';
+import '../../../widgets/app_sheet.dart';
 import '../../../widgets/list_row.dart';
 import '../../../widgets/search_field.dart';
 import '../jelajah_provider.dart';
 
 /// Bottom sheet untuk memilih negara (form admin). Mengembalikan null kalau ditutup.
 Future<Negara?> showNegaraPicker(BuildContext context) {
-  return showModalBottomSheet<Negara>(
-    context: context,
+  return showAppSheet<Negara>(
+    context,
     isScrollControlled: true,
     builder: (_) => ChangeNotifierProvider.value(
       value: context.read<JelajahProvider>(),

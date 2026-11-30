@@ -4,13 +4,14 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
 import '../core/theme/app_theme.dart';
+import 'app_sheet.dart';
 import 'auth_cta.dart';
 import 'icon_box.dart';
 
 /// Ajakan login untuk tamu yang menekan Simpan atau Ikuti.
 Future<void> showLoginPrompt(BuildContext context, {String? message}) {
-  return showModalBottomSheet<void>(
-    context: context,
+  return showAppSheet<void>(
+    context,
     builder: (sheetContext) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.form, 0, AppSpacing.form, 24),

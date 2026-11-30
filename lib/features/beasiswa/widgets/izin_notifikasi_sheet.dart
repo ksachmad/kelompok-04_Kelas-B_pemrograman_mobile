@@ -7,14 +7,15 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/app_sheet.dart';
 import '../../../widgets/icon_box.dart';
 
 /// Permission priming (frame "Izin notifikasi"): jelaskan dulu, lalu panggil dialog sistem
 /// POST_NOTIFICATIONS hanya kalau pengguna menekan "Izinkan notifikasi".
 /// Mengembalikan true kalau izin akhirnya diberikan.
 Future<bool> showIzinNotifikasiSheet(BuildContext context) async {
-  final hasil = await showModalBottomSheet<bool>(
-    context: context,
+  final hasil = await showAppSheet<bool>(
+    context,
     builder: (sheetContext) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, 16),

@@ -11,14 +11,15 @@ import '../../../core/utils/pesan_error.dart';
 import '../../../data/models/incaran.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_chip.dart';
+import '../../../widgets/app_sheet.dart';
 import '../../../widgets/check_row.dart';
 import '../../../widgets/confirm_dialog.dart';
 import '../incaran_provider.dart';
 
 /// Ubah status, centang dokumen, atau hapus kampus dari incaran.
 Future<void> showIncaranSheet(BuildContext context, String kampusId) {
-  return showModalBottomSheet<void>(
-    context: context,
+  return showAppSheet<void>(
+    context,
     isScrollControlled: true,
     builder: (_) => ChangeNotifierProvider.value(
       value: context.read<IncaranProvider>(),
