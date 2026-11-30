@@ -1,11 +1,13 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/admin_beasiswa_form_screen.dart';
 import '../../features/admin/admin_beasiswa_screen.dart';
 import '../../features/auth/auth_provider.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
 import '../../features/auth/verify_email_screen.dart';
 import '../../features/beasiswa/beasiswa_screen.dart';
+import '../../features/beasiswa/detail_beasiswa_screen.dart';
 import '../../features/incaran/incaran_screen.dart';
 import '../../features/kampus/detail_kampus_screen.dart';
 import '../../features/negara/beranda_screen.dart';
@@ -65,8 +67,22 @@ GoRouter createRouter(AuthProvider auth) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/detail-beasiswa/:id',
+        builder: (_, s) => DetailBeasiswaScreen(id: s.pathParameters['id']!),
+      ),
       // Dilindungi redirect (khusus admin) dan Security Rules.
-      GoRoute(path: Routes.admin, builder: (_, _) => const AdminBeasiswaScreen()),
+      GoRoute(
+        path: Routes.admin,
+        builder: (_, _) => const AdminBeasiswaScreen(),
+        routes: [
+          GoRoute(path: 'tambah', builder: (_, _) => const AdminBeasiswaFormScreen()),
+          GoRoute(
+            path: 'edit/:id',
+            builder: (_, s) => AdminBeasiswaFormScreen(id: s.pathParameters['id']),
+          ),
+        ],
+      ),
     ],
   );
 }

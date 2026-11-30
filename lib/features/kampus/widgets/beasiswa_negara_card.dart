@@ -1,7 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/extensions/format_ext.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../data/models/beasiswa.dart';
@@ -68,23 +70,27 @@ class _Baris extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(b.nama, style: AppText.bodyStrong),
-              Text(
-                '${b.jenjang}, ditutup ${b.deadline.tanggal}',
-                style: AppText.caption.copyWith(color: AppColors.inkMuted),
-              ),
-            ],
+    return InkWell(
+      onTap: () => context.push(Routes.detailBeasiswa(b.id)),
+      borderRadius: BorderRadius.circular(10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(b.nama, style: AppText.bodyStrong),
+                Text(
+                  '${b.jenjang}, ditutup ${b.deadline.tanggal}',
+                  style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        DeadlineBadge(deadline: b.deadline, singkat: true),
-      ],
+          const SizedBox(width: 10),
+          DeadlineBadge(deadline: b.deadline, singkat: true),
+        ],
+      ),
     );
   }
 }

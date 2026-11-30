@@ -6,6 +6,8 @@ import 'core/di/locator.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
+import 'features/beasiswa/beasiswa_provider.dart';
+import 'features/incaran/incaran_provider.dart';
 import 'features/negara/jelajah_provider.dart';
 
 class StudiLuarApp extends StatefulWidget {
@@ -31,14 +33,19 @@ class _StudiLuarAppState extends State<StudiLuarApp> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: _auth),
-        // Dibuat saat tab Negara pertama kali dibuka; langsung mulai memuat data.
+        // Provider di bawah dibuat saat pertama kali dibaca (lazy).
         ChangeNotifierProvider(create: (_) => JelajahProvider(getIt(), getIt())..muat()),
+        ChangeNotifierProvider(create: (_) => BeasiswaProvider(getIt())),
+        ChangeNotifierProvider(create: (_) => IncaranProvider(_auth, getIt())),
       ],
       child: MaterialApp.router(
         title: 'StudiLuar',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         routerConfig: _router,
+        locale: const Locale('id'),
+        supportedLocales: const [Locale('id'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
       ),
     );
   }

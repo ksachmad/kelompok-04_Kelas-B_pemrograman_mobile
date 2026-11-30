@@ -1,10 +1,16 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/di/locator.dart';
 import '../../core/extensions/context_ext.dart';
+import '../../core/router/routes.dart';
 import '../../core/state/ui_state.dart';
+import '../../core/utils/pesan_error.dart';
+import '../../data/models/incaran.dart';
+import '../../widgets/status_badge.dart';
+import '../incaran/incaran_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_text.dart';
@@ -65,15 +71,6 @@ class _Isi extends StatelessWidget {
     if (!ok && context.mounted) context.showSnack('Tidak bisa membuka situs kampus.');
   }
 
-  void _simpan(BuildContext context) {
-    if (context.read<AuthProvider>().state is AuthGuest) {
-      showLoginPrompt(context, message: 'Masuk untuk menyimpan kampus ke daftar incaranmu.');
-      return;
-    }
-    // Simpan + ubah status incaran dibuat di milestone 3.
-    context.showSnack('Simpan ke incaran segera hadir.');
-  }
-
   @override
   Widget build(BuildContext context) {
     final namaNegara = context.select<JelajahProvider, String>(
@@ -110,24 +107,76 @@ class _Isi extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Simpan ke incaran', style: AppText.h3),
-              const SizedBox(height: 10),
-              AppButton(label: 'Simpan ke incaran', onPressed: () => _simpan(context)),
-              const SizedBox(height: 10),
-              InfoBanner(
-                icon: AppIcons.bell,
-                message: 'Kamu juga akan menerima info beasiswa baru untuk $namaNegara.',
-              ),
-            ],
-          ),
-        ),
+        _KartuIncaran(kampus: kampus, namaNegara: namaNegara),
         const SizedBox(height: 16),
         BeasiswaNegaraCard(kodeNegara: kampus.kodeNegara, namaNegara: namaNegara),
       ],
+    );
+  }
+}
+
+/// Simpan ke incaran, atau tampilkan statusnya kalau sudah tersimpan.
+class _KartuIncaran extends StatefulWidget {
+  const _KartuIncaran({required this.kampus, required this.namaNegara});
+
+  final Kampus kampus;
+  final String namaNegara;
+
+  @override
+  State<_KartuIncaran> createState() => _KartuIncaranState();
+}
+
+class _KartuIncaranState extends State<_KartuIncaran> {
+  bool _menyimpan = false;
+
+  Future<void> _simpan() async {
+    if (context.read<AuthProvider>().state is AuthGuest) {
+      showLoginPrompt(context, message: 'Masuk untuk menyimpan kampus ke daftar incaranmu.');
+      return;
+    }
+    setState(() => _menyimpan = true);
+    try {
+      await context.read<IncaranProvider>().simpan(widget.kampus, namaNegara: widget.namaNegara);
+      if (mounted) context.showSnack('Tersimpan di incaran.');
+    } catch (e) {
+      if (mounted) context.showSnack(pesanError(e));
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final incaran = context.select<IncaranProvider, Incaran?>(
+      (p) => p.byKampusId(widget.kampus.id),
+    );
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  incaran == null ? 'Simpan ke incaran' : 'Tersimpan di incaran',
+                  style: AppText.h3,
+                ),
+              ),
+              if (incaran != null) StatusBadge(incaran.status),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (incaran == null)
+            AppButton(label: 'Simpan ke incaran', onPressed: _simpan, loading: _menyimpan)
+          else
+            AppButton.tonal(label: 'Lihat di incaran', onPressed: () => context.go(Routes.incaran)),
+          const SizedBox(height: 10),
+          InfoBanner(
+            icon: AppIcons.bell,
+            message: 'Kamu juga akan menerima info beasiswa baru untuk ${widget.namaNegara}.',
+          ),
+        ],
+      ),
     );
   }
 }
