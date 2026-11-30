@@ -1,0 +1,48 @@
+import 'package:go_router/go_router.dart';
+
+import '../../features/admin/admin_beasiswa_screen.dart';
+import '../../features/auth/auth_provider.dart';
+import '../../features/auth/login_screen.dart';
+import '../../features/auth/register_screen.dart';
+import '../../features/auth/verify_email_screen.dart';
+import '../../features/beasiswa/beasiswa_screen.dart';
+import '../../features/incaran/incaran_screen.dart';
+import '../../features/negara/beranda_screen.dart';
+import '../../features/onboarding/splash_screen.dart';
+import '../../features/profil/profil_screen.dart';
+import 'app_shell.dart';
+import 'redirect.dart';
+import 'routes.dart';
+
+GoRouter createRouter(AuthProvider auth) {
+  return GoRouter(
+    initialLocation: Routes.splash,
+    refreshListenable: auth,
+    redirect: (context, state) => resolveRedirect(auth.state, state.matchedLocation),
+    routes: [
+      GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: Routes.verifikasiEmail, builder: (_, _) => const VerifyEmailScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.negara, builder: (_, _) => const BerandaScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.beasiswa, builder: (_, _) => const BeasiswaScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.incaran, builder: (_, _) => const IncaranScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.profil, builder: (_, _) => const ProfilScreen()),
+          ]),
+        ],
+      ),
+      // Dilindungi redirect (khusus admin) dan Security Rules.
+      GoRoute(path: Routes.admin, builder: (_, _) => const AdminBeasiswaScreen()),
+    ],
+  );
+}

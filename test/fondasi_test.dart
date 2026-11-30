@@ -1,30 +1,119 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:studiluar/core/extensions/string_ext.dart';
+import 'package:studiluar/core/router/redirect.dart';
+import 'package:studiluar/core/router/routes.dart';
+import 'package:studiluar/core/utils/validators.dart';
+import 'package:studiluar/data/models/app_user.dart';
+import 'package:studiluar/data/repositories/auth_failure.dart';
+import 'package:studiluar/features/auth/auth_state.dart';
 
-import 'package:studiluar/main.dart';
+const _pelajar = AppUser(uid: 'u1', nama: 'Irgi', email: 'irgi@demo.id', role: Role.pelajar);
+const _admin = AppUser(uid: 'u2', nama: 'Admin', email: 'admin@demo.id', role: Role.admin);
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('resolveRedirect', () {
+    test('cek sesi selalu ke splash', () {
+      expect(resolveRedirect(const AuthChecking(), Routes.negara), Routes.splash);
+      expect(resolveRedirect(const AuthChecking(), Routes.splash), isNull);
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('belum login hanya boleh di login dan register', () {
+      const s = AuthSignedOut();
+      expect(resolveRedirect(s, Routes.splash), Routes.login);
+      expect(resolveRedirect(s, Routes.profil), Routes.login);
+      expect(resolveRedirect(s, Routes.login), isNull);
+      expect(resolveRedirect(s, Routes.register), isNull);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('belum verifikasi dikunci di layar verifikasi email', () {
+      const s = AuthUnverified('baru@demo.id');
+      expect(resolveRedirect(s, Routes.negara), Routes.verifikasiEmail);
+      expect(resolveRedirect(s, Routes.login), Routes.verifikasiEmail);
+      expect(resolveRedirect(s, Routes.verifikasiEmail), isNull);
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('tamu bisa menjelajah dan membuka login, tapi bukan admin', () {
+      const s = AuthGuest();
+      expect(resolveRedirect(s, Routes.negara), isNull);
+      expect(resolveRedirect(s, Routes.login), isNull);
+      expect(resolveRedirect(s, Routes.splash), Routes.negara);
+      expect(resolveRedirect(s, Routes.admin), Routes.negara);
+    });
+
+    test('pelajar diarahkan keluar dari layar masuk dan dari admin', () {
+      const s = AuthSignedIn(_pelajar);
+      expect(resolveRedirect(s, Routes.login), Routes.negara);
+      expect(resolveRedirect(s, Routes.verifikasiEmail), Routes.negara);
+      expect(resolveRedirect(s, Routes.admin), Routes.negara);
+      expect(resolveRedirect(s, '${Routes.admin}/tambah'), Routes.negara);
+      expect(resolveRedirect(s, Routes.profil), isNull);
+    });
+
+    test('admin boleh membuka panel admin', () {
+      const s = AuthSignedIn(_admin);
+      expect(resolveRedirect(s, Routes.admin), isNull);
+      expect(resolveRedirect(s, '${Routes.admin}/tambah'), isNull);
+    });
+
+    test('path yang hanya berawalan /admin tidak dianggap route admin', () {
+      expect(resolveRedirect(const AuthGuest(), '/administrasi'), isNull);
+    });
+  });
+
+  group('Role', () {
+    test('nilai tak dikenal dianggap pelajar', () {
+      expect(Role.parse('admin'), Role.admin);
+      expect(Role.parse('pelajar'), Role.pelajar);
+      expect(Role.parse('superadmin'), Role.pelajar);
+      expect(Role.parse(null), Role.pelajar);
+    });
+  });
+
+  group('StringX', () {
+    test('initials', () {
+      expect('Irgi'.initials, 'IR');
+      expect('Muhammad Irgi'.initials, 'MI');
+      expect('  budi  santoso  putra '.initials, 'BS');
+      expect('A'.initials, 'A');
+      expect(''.initials, '?');
+    });
+
+    test('firstWord', () {
+      expect('Muhammad Irgi'.firstWord, 'Muhammad');
+      expect(' Irgi '.firstWord, 'Irgi');
+    });
+  });
+
+  group('Validators', () {
+    test('email', () {
+      expect(Validators.email(''), isNotNull);
+      expect(Validators.email('irgi@'), isNotNull);
+      expect(Validators.email(' irgi@demo.id '), isNull);
+    });
+
+    test('password baru minimal 6 karakter', () {
+      expect(Validators.passwordBaru('12345'), isNotNull);
+      expect(Validators.passwordBaru('123456'), isNull);
+    });
+
+    test('nama 1 sampai 80 karakter', () {
+      expect(Validators.nama('  '), isNotNull);
+      expect(Validators.nama('a' * 81), isNotNull);
+      expect(Validators.nama('Irgi'), isNull);
+    });
+
+    test('konfirmasi password harus sama', () {
+      final v = Validators.samaDengan(() => 'rahasia');
+      expect(v('rahasia'), isNull);
+      expect(v('lain'), isNotNull);
+    });
+  });
+
+  group('AuthFailure', () {
+    test('kode Firebase diterjemahkan', () {
+      expect(AuthFailure.fromCode('invalid-credential').message, 'Email atau password salah.');
+      expect(AuthFailure.fromCode('email-already-in-use').message, contains('sudah terdaftar'));
+      expect(AuthFailure.fromCode('kode-aneh').message, 'Terjadi kesalahan. Coba lagi.');
+    });
   });
 }
