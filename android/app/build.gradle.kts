@@ -9,10 +9,13 @@ plugins {
 
 android {
     namespace = "id.studiluar"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 butuh compileSdk >= 37. targetSdk tetap bawaan Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Desugaring dibutuhkan flutter_local_notifications untuk jadwal notifikasi.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -49,4 +52,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

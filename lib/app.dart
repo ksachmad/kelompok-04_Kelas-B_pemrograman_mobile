@@ -7,6 +7,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/beasiswa/beasiswa_provider.dart';
+import 'features/beasiswa/ikuti_provider.dart';
 import 'features/incaran/incaran_provider.dart';
 import 'features/negara/jelajah_provider.dart';
 
@@ -37,6 +38,8 @@ class _StudiLuarAppState extends State<StudiLuarApp> {
         ChangeNotifierProvider(create: (_) => JelajahProvider(getIt(), getIt())..muat()),
         ChangeNotifierProvider(create: (_) => BeasiswaProvider(getIt())),
         ChangeNotifierProvider(create: (_) => IncaranProvider(_auth, getIt())),
+        // Tidak lazy: pengingat lokal disinkronkan begitu pengguna login.
+        ChangeNotifierProvider(lazy: false, create: (_) => IkutiProvider(_auth, getIt(), getIt())),
       ],
       child: MaterialApp.router(
         title: 'StudiLuar',
