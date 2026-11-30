@@ -7,7 +7,13 @@ Folder ini berisi semua konfigurasi Firestore untuk StudiLuar. Taruh di root rep
 | `firestore.rules` | Security Rules: siapa boleh membaca dan menulis apa |
 | `firestore.indexes.json` | Index untuk filter beasiswa dan hitung pengikut |
 | `scripts/seed.mjs` | Isi 7 beasiswa contoh dan angkat akun admin |
-| `test/rules.test.mjs` | 18 tes otomatis untuk rules (pakai emulator) |
+| `test/rules.test.mjs` | 25 tes otomatis untuk rules (pakai emulator) |
+
+## Verifikasi email
+
+Semua penulisan wajib dari akun yang emailnya sudah diverifikasi (`request.auth.token.email_verified`), kecuali membuat `users/{uid}` saat register, karena dokumen itu dibuat sebelum link verifikasi diklik. Membaca beasiswa tetap terbuka untuk siapa pun.
+
+Setelah pengguna mengklik link, token lama masih membawa `email_verified: false`. Aplikasi harus memanggil `user.reload()` lalu `user.getIdToken(true)` sebelum menulis ke Firestore.
 
 ## Model data
 
@@ -18,7 +24,7 @@ Dibuat oleh aplikasi saat register. `uid` = UID dari Firebase Auth.
 | Field | Tipe | Keterangan |
 |---|---|---|
 | `nama` | string | 1–80 karakter |
-| `email` | string | Harus sama dengan email akun yang login |
+| `email` | string | Harus sama dengan email akun yang login. Pemilik boleh mengubahnya hanya untuk menyamakan dengan email Auth setelah ganti email |
 | `role` | string | `pelajar` (otomatis saat register) atau `admin` (lewat skrip) |
 | `dibuatPada` | timestamp | `FieldValue.serverTimestamp()` |
 
@@ -106,7 +112,7 @@ npm run deploy:rules
 export GOOGLE_APPLICATION_CREDENTIALS=~/keys/studiluar-admin.json
 npm run seed
 
-# Angkat admin (register dulu akunnya lewat aplikasi)
+# Angkat admin (register dulu akunnya lewat aplikasi dan klik link verifikasi emailnya)
 npm run make-admin -- admin@email.com
 ```
 

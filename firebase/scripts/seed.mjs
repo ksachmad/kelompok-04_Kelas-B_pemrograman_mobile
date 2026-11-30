@@ -65,6 +65,9 @@ async function makeAdmin(email) {
   const user = await getAuth().getUserByEmail(email);
   await db.collection('users').doc(user.uid).set({ role: 'admin' }, { merge: true });
   console.log(`✓ ${email} (${user.uid}) sekarang admin.`);
+  if (!user.emailVerified) {
+    console.warn('! Email akun ini belum diverifikasi. Rules menolak semua aksi admin sampai link verifikasi diklik.');
+  }
 }
 
 const i = process.argv.indexOf('--admin');

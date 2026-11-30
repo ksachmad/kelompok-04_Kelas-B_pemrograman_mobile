@@ -6,6 +6,9 @@ rules_version = '2';
 //   - Siapa pun boleh membaca beasiswa; hanya admin yang boleh menulisnya.
 //   - Pelajar hanya bisa membaca dan menulis data miliknya sendiri (profil, incaran, ikuti).
 //   - Role tidak bisa diatur sendiri saat register dan tidak bisa diubah oleh pemiliknya.
+//   - Email wajib terverifikasi untuk semua penulisan, kecuali membuat profil saat register
+//     (profil dibuat sebelum link verifikasi diklik).
+//   - Field email di profil selalu disamakan dengan email akun Auth (dipakai saat ganti email).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -19,12 +22,20 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isVerified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedSelf(uid) {
+      return isSelf(uid) && isVerified();
+    }
+
     function userDoc() {
       return /databases/$(database)/documents/users/$(request.auth.uid);
     }
 
     function isAdmin() {
-      return signedIn() && exists(userDoc()) && get(userDoc()).data.role == 'admin';
+      return isVerified() && exists(userDoc()) && get(userDoc()).data.role == 'admin';
     }
 
     function changedOnly(keys) {
@@ -44,6 +55,7 @@ service cloud.firestore {
       allow read: if isSelf(uid) || isAdmin();
 
       // Register: dokumen dibuat oleh pemiliknya, role wajib 'pelajar'.
+      // Belum perlu terverifikasi: dokumen dibuat tepat setelah akun Auth dibuat.
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(['nama', 'email', 'role', 'dibuatPada'])
         && request.resource.data.keys().hasAll(['nama', 'email', 'role', 'dibuatPada'])
@@ -52,11 +64,14 @@ service cloud.firestore {
         && request.resource.data.role == 'pelajar'
         && request.resource.data.dibuatPada == request.time;
 
-      // Pemilik hanya boleh mengubah nama.
+      // Pemilik (terverifikasi) hanya boleh mengubah nama dan email.
+      // Email setelah ditulis harus sama dengan email akun Auth, jadi hanya bisa dipakai untuk
+      // menyinkronkan profil setelah ganti email lewat verifyBeforeUpdateEmail().
       // Admin hanya boleh mengubah role orang lain (bukan dirinya sendiri).
-      allow update: if (isSelf(uid)
-          && changedOnly(['nama'])
-          && isShortString(request.resource.data.nama, 1, 80))
+      allow update: if (isVerifiedSelf(uid)
+          && changedOnly(['nama', 'email'])
+          && isShortString(request.resource.data.nama, 1, 80)
+          && request.resource.data.email == request.auth.token.email)
         || (isAdmin()
           && request.auth.uid != uid
           && changedOnly(['role'])
@@ -78,18 +93,20 @@ service cloud.firestore {
             && d.diperbaruiPada == request.time;
         }
 
-        allow read, delete: if isSelf(uid);
-        allow create: if isSelf(uid) && validIncaran()
+        allow read: if isSelf(uid);
+        allow delete: if isVerifiedSelf(uid);
+        allow create: if isVerifiedSelf(uid) && validIncaran()
           && request.resource.data.dibuatPada == request.time;
-        allow update: if isSelf(uid) && validIncaran()
+        allow update: if isVerifiedSelf(uid) && validIncaran()
           && request.resource.data.dibuatPada == resource.data.dibuatPada;
       }
 
       // ---------- users/{uid}/ikuti/{beasiswaId} ----------
       // Disalin (nama, deadline) supaya pengingat lokal bisa dijadwalkan ulang tanpa query tambahan.
       match /ikuti/{beasiswaId} {
-        allow read, delete: if isSelf(uid);
-        allow create: if isSelf(uid)
+        allow read: if isSelf(uid);
+        allow delete: if isVerifiedSelf(uid);
+        allow create: if isVerifiedSelf(uid)
           && exists(/databases/$(database)/documents/beasiswa/$(beasiswaId))
           && request.resource.data.keys().hasOnly(['beasiswaId', 'nama', 'deadline', 'dibuatPada'])
           && request.resource.data.beasiswaId == beasiswaId
