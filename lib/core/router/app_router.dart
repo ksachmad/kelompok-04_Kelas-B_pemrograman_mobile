@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' show Listenable;
 
 import '../../features/admin/admin_beasiswa_form_screen.dart';
 import '../../features/admin/admin_beasiswa_screen.dart';
@@ -14,19 +15,23 @@ import '../../features/negara/beranda_screen.dart';
 import '../../features/negara/detail_negara_screen.dart';
 import '../../features/negara/negara_list_screen.dart';
 import '../../features/negara/pencarian_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/onboarding/onboarding_status.dart';
 import '../../features/onboarding/splash_screen.dart';
 import '../../features/profil/profil_screen.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
 import 'routes.dart';
 
-GoRouter createRouter(AuthProvider auth) {
+GoRouter createRouter(AuthProvider auth, OnboardingStatus onboarding) {
   return GoRouter(
     initialLocation: Routes.splash,
-    refreshListenable: auth,
-    redirect: (context, state) => resolveRedirect(auth.state, state.matchedLocation),
+    refreshListenable: Listenable.merge([auth, onboarding]),
+    redirect: (context, state) =>
+        resolveRedirect(auth.state, state.matchedLocation, onboardingSelesai: onboarding.value),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
       GoRoute(path: Routes.verifikasiEmail, builder: (_, _) => const VerifyEmailScreen()),

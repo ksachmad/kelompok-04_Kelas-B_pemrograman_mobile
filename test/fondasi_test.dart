@@ -58,6 +58,20 @@ void main() {
     test('path yang hanya berawalan /admin tidak dianggap route admin', () {
       expect(resolveRedirect(const AuthGuest(), '/administrasi'), isNull);
     });
+
+    test('onboarding belum selesai: semua status diarahkan ke onboarding setelah cek sesi', () {
+      String? r(AuthState s, String loc) => resolveRedirect(s, loc, onboardingSelesai: false);
+      expect(r(const AuthChecking(), Routes.negara), Routes.splash);
+      expect(r(const AuthSignedOut(), Routes.splash), Routes.onboarding);
+      expect(r(const AuthSignedIn(_pelajar), Routes.negara), Routes.onboarding);
+      expect(r(const AuthSignedOut(), Routes.onboarding), isNull);
+    });
+
+    test('onboarding selesai: keluar dari layar onboarding sesuai status akun', () {
+      expect(resolveRedirect(const AuthSignedOut(), Routes.onboarding), Routes.login);
+      expect(resolveRedirect(const AuthGuest(), Routes.onboarding), Routes.negara);
+      expect(resolveRedirect(const AuthSignedIn(_pelajar), Routes.onboarding), Routes.negara);
+    });
   });
 
   group('Role', () {
