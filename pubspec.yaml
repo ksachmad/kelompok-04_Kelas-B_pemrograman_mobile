@@ -65,6 +65,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -107,3 +108,15 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Splash sistem (frame pertama). Animasi "Rute" di SplashScreen mulai dari frame yang sama.
+# Generate ulang: fvm dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#2E4BD6"
+  image: assets/splash/logo.png
+  android_12:
+    color: "#2E4BD6"
+    image: assets/splash/logo_android12.png
+  android: true
+  ios: false
+  web: false

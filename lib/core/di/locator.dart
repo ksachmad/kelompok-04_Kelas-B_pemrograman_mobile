@@ -14,6 +14,7 @@ import '../../data/sources/countries_api.dart';
 import '../../data/sources/frankfurter_api.dart';
 import '../../data/sources/kampus_dataset.dart';
 import '../../features/onboarding/onboarding_status.dart';
+import '../../features/onboarding/splash_gate.dart';
 import '../notifikasi/fcm_service.dart';
 import '../notifikasi/notifikasi_service.dart';
 import '../prefs/app_prefs.dart';
@@ -35,6 +36,7 @@ Future<void> setupLocator() async {
     ..registerSingleton<NotifikasiService>(notifikasi)
     ..registerSingleton<FcmService>(fcm)
     ..registerSingleton<OnboardingStatus>(OnboardingStatus(prefs))
+    ..registerSingleton<SplashGate>(SplashGate())
     // Sumber data
     ..registerSingleton<FirebaseAuth>(auth)
     ..registerSingleton<FirebaseFirestore>(FirebaseFirestore.instance)

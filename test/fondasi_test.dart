@@ -67,6 +67,13 @@ void main() {
       expect(r(const AuthSignedOut(), Routes.onboarding), isNull);
     });
 
+    test('splash menunggu animasi selesai walau sesi sudah dicek', () {
+      String? r(String loc, {required bool splash}) =>
+          resolveRedirect(const AuthSignedIn(_pelajar), loc, splashSelesai: splash);
+      expect(r(Routes.splash, splash: false), isNull);
+      expect(r(Routes.splash, splash: true), Routes.negara);
+    });
+
     test('onboarding selesai: keluar dari layar onboarding sesuai status akun', () {
       expect(resolveRedirect(const AuthSignedOut(), Routes.onboarding), Routes.login);
       expect(resolveRedirect(const AuthGuest(), Routes.onboarding), Routes.negara);

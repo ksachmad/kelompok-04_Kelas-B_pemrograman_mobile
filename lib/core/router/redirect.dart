@@ -3,9 +3,17 @@ import 'routes.dart';
 
 /// Aturan redirect go_router. Dipisah sebagai fungsi murni supaya bisa dites.
 ///
-/// Urutan: splash selama sesi dicek → onboarding (sekali per instalasi) → aturan per status akun.
-String? resolveRedirect(AuthState state, String location, {bool onboardingSelesai = true}) {
-  if (state is AuthChecking) return location == Routes.splash ? null : Routes.splash;
+/// Urutan: splash sampai sesi dicek dan animasi selesai → onboarding (sekali per instalasi)
+/// → aturan per status akun.
+String? resolveRedirect(
+  AuthState state,
+  String location, {
+  bool onboardingSelesai = true,
+  bool splashSelesai = true,
+}) {
+  if (state is AuthChecking || !splashSelesai) {
+    return location == Routes.splash ? null : Routes.splash;
+  }
   if (!onboardingSelesai) return location == Routes.onboarding ? null : Routes.onboarding;
 
   final diLayarAuth = location == Routes.login || location == Routes.register;
