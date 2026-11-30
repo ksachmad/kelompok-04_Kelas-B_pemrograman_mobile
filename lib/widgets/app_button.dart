@@ -4,9 +4,10 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_text.dart';
 import '../core/theme/app_theme.dart';
 
-enum AppButtonVariant { primary, tonal, text }
+/// [danger] hanya untuk aksi merusak (hapus, keluar).
+enum AppButtonVariant { primary, tonal, text, danger }
 
-/// Tombol tinggi 52 radius 14 (HF/Button/Primary, Tonal, Text).
+/// Tombol tinggi 52 radius 14 (HF/Button/Primary, Tonal, Text, Danger).
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -33,6 +34,14 @@ class AppButton extends StatelessWidget {
     this.expand = true,
   }) : variant = AppButtonVariant.text;
 
+  const AppButton.danger({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+    this.expand = true,
+  }) : variant = AppButtonVariant.danger;
+
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
@@ -45,6 +54,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => (AppColors.primary, Colors.white),
       AppButtonVariant.tonal => (AppColors.primaryTint, AppColors.primary),
       AppButtonVariant.text => (Colors.transparent, AppColors.primary),
+      AppButtonVariant.danger => (AppColors.dangerTint, AppColors.danger),
     };
     final disabled = onPressed == null && !loading;
 

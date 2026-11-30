@@ -4,6 +4,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
 import 'app_button.dart';
+import 'icon_box.dart';
 
 /// Keadaan kosong atau error: ikon dalam lingkaran, judul, pesan, dan aksi opsional.
 class EmptyState extends StatelessWidget {
@@ -35,12 +36,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: const BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
-              child: Icon(icon, size: 28, color: AppColors.primary),
-            ),
+            IconBox(icon, size: 64, tone: IconBoxTone.primary, circle: true),
             const SizedBox(height: 16),
             Text(title, style: AppText.h3, textAlign: TextAlign.center),
             const SizedBox(height: 6),

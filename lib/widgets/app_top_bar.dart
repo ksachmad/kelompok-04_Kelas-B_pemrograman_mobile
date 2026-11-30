@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/theme/app_colors.dart';
 import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
+import 'circle_icon_button.dart';
 
 /// Bar atas layar detail: tombol kembali bulat putih + judul H3,
 /// atau widget lain (misalnya kolom cari) lewat [titleWidget].
@@ -25,20 +25,12 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 20, 8),
         child: Row(
           children: [
-            Material(
-              color: AppColors.surface,
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onBack ?? () => Navigator.maybePop(context),
-                child: const Tooltip(
-                  message: 'Kembali',
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Icon(AppIcons.arrowLeft, size: 20, color: AppColors.ink),
-                  ),
-                ),
-              ),
+            CircleIconButton(
+              icon: AppIcons.arrowLeft,
+              tooltip: 'Kembali',
+              size: 40,
+              tone: CircleIconTone.surface,
+              onPressed: onBack ?? () => Navigator.maybePop(context),
             ),
             const SizedBox(width: 12),
             Expanded(

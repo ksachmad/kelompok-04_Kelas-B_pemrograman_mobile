@@ -5,6 +5,7 @@ import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
 
 /// Label di atas kotak input 52 px (HF/Input).
+/// Dengan [onTap] dan [readOnly], kotak ini jadi pemilih (negara, tanggal).
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -16,8 +17,14 @@ class AppTextField extends StatefulWidget {
     this.textInputAction,
     this.autofillHints,
     this.onSubmitted,
+    this.onTap,
+    this.suffixIcon,
     this.password = false,
     this.enabled = true,
+    this.readOnly = false,
+    this.minLines,
+    this.maxLines = 1,
+    this.maxLength,
   });
 
   final String label;
@@ -28,8 +35,14 @@ class AppTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onTap;
+  final IconData? suffixIcon;
   final bool password;
   final bool enabled;
+  final bool readOnly;
+  final int? minLines;
+  final int? maxLines;
+  final int? maxLength;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -52,13 +65,19 @@ class _AppTextFieldState extends State<AppTextField> {
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
           onFieldSubmitted: widget.onSubmitted,
+          onTap: widget.onTap,
+          readOnly: widget.readOnly,
           obscureText: _obscured,
           enabled: widget.enabled,
           autocorrect: !widget.password,
           enableSuggestions: !widget.password,
+          minLines: widget.minLines,
+          maxLines: widget.password ? 1 : widget.maxLines,
+          maxLength: widget.maxLength,
           style: AppText.body,
           decoration: InputDecoration(
             hintText: widget.hint,
+            counterText: '',
             suffixIcon: widget.password
                 ? IconButton(
                     tooltip: _obscured ? 'Tampilkan password' : 'Sembunyikan password',
@@ -69,7 +88,9 @@ class _AppTextFieldState extends State<AppTextField> {
                     ),
                     onPressed: () => setState(() => _obscured = !_obscured),
                   )
-                : null,
+                : (widget.suffixIcon == null
+                      ? null
+                      : Icon(widget.suffixIcon, size: 20, color: AppColors.inkMuted)),
           ),
         ),
       ],

@@ -12,8 +12,14 @@ abstract final class Routes {
       '/negara/$kodeNegara/kampus/$kampusId';
 
   static const beasiswa = '/beasiswa';
+
+  /// Di luar shell supaya tombol "Ikuti beasiswa" di bawah tidak tertutup bottom nav.
+  static String detailBeasiswa(String id) => '/detail-beasiswa/$id';
+
   static const incaran = '/incaran';
   static const profil = '/profil';
 
   static const admin = '/admin';
+  static const adminTambah = '/admin/tambah';
+  static String adminEdit(String id) => '/admin/edit/$id';
 }

@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/app_user.dart';
 import '../../widgets/app_badge.dart';
 import '../../widgets/auth_cta.dart';
+import '../../widgets/confirm_dialog.dart';
 import '../../widgets/initials_avatar.dart';
 import '../../widgets/list_row.dart';
 import '../../widgets/menu_tile.dart';
@@ -33,24 +34,14 @@ class _ProfilPengguna extends StatelessWidget {
   final AppUser user;
 
   Future<void> _konfirmasiKeluar(BuildContext context) async {
-    final keluar = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari akun?'),
-        content: const Text('Kamu bisa masuk lagi kapan saja.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+    final keluar = await showConfirmDialog(
+      context,
+      title: 'Keluar dari akun?',
+      message: 'Kamu bisa masuk lagi kapan saja.',
+      confirmLabel: 'Keluar',
+      danger: true,
     );
-    if (keluar == true && context.mounted) {
-      await context.read<AuthProvider>().signOut();
-    }
+    if (keluar && context.mounted) await context.read<AuthProvider>().signOut();
   }
 
   @override

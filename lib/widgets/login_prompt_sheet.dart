@@ -5,6 +5,7 @@ import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
 import '../core/theme/app_theme.dart';
 import 'auth_cta.dart';
+import 'icon_box.dart';
 
 /// Ajakan login untuk tamu yang menekan Simpan atau Ikuti.
 Future<void> showLoginPrompt(BuildContext context, {String? message}) {
@@ -17,12 +18,7 @@ Future<void> showLoginPrompt(BuildContext context, {String? message}) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
-              child: const Icon(AppIcons.user, color: AppColors.primary, size: 22),
-            ),
+            const IconBox(AppIcons.user, size: 48, tone: IconBoxTone.primary, circle: true),
             const SizedBox(height: 16),
             Text('Masuk untuk melanjutkan', style: AppText.h2),
             const SizedBox(height: 8),

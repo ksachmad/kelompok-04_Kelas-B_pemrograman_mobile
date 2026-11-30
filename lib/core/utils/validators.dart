@@ -28,4 +28,24 @@ abstract final class Validators {
 
   static Validator samaDengan(String Function() password) =>
       (v) => v != password() ? 'Password tidak sama' : null;
+
+  /// Panjang teks wajib [min]–[max] karakter (setelah trim).
+  static Validator panjang(String label, {required int min, required int max}) => (v) {
+    final t = v?.trim() ?? '';
+    if (t.isEmpty && min > 0) return '$label wajib diisi';
+    if (t.length < min) return '$label minimal $min karakter';
+    if (t.length > max) return '$label maksimal $max karakter';
+    return null;
+  };
+
+  /// Link wajib https:// (sama dengan Security Rules).
+  static String? linkHttps(String? v) {
+    final t = v?.trim() ?? '';
+    if (t.isEmpty) return 'Link resmi wajib diisi';
+    final uri = Uri.tryParse(t);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      return 'Link harus diawali https://';
+    }
+    return null;
+  }
 }

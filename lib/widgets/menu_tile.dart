@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
+import 'icon_box.dart';
 
 /// Baris menu Profil: kotak ikon 36, label, dan chevron/badge.
 /// Bungkus dengan `ListCard(dividerIndent: 64)`.
@@ -35,15 +36,7 @@ class MenuTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: danger ? AppColors.dangerTint : AppColors.neutralTint,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 19, color: danger ? AppColors.danger : AppColors.inkMuted),
-            ),
+            IconBox(icon, tone: danger ? IconBoxTone.danger : IconBoxTone.neutral),
             const SizedBox(width: 12),
             Expanded(
               child: Text(label, style: AppText.bodyStrong.copyWith(color: fg)),

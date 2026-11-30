@@ -46,6 +46,7 @@ class ChipBar<T> extends StatelessWidget {
     required this.selected,
     required this.labelOf,
     required this.onSelected,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.page),
   });
 
   final List<T> options;
@@ -53,13 +54,16 @@ class ChipBar<T> extends StatelessWidget {
   final String Function(T) labelOf;
   final ValueChanged<T> onSelected;
 
+  /// Default rata dengan padding halaman. Di dalam form yang sudah ber-padding, isi zero.
+  final EdgeInsets padding;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        padding: padding,
         itemCount: options.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, i) => AppChip(
