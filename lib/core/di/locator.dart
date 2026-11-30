@@ -12,6 +12,8 @@ import '../../data/repositories/negara_repository.dart';
 import '../../data/sources/countries_api.dart';
 import '../../data/sources/frankfurter_api.dart';
 import '../../data/sources/kampus_dataset.dart';
+import '../notifikasi/notifikasi_service.dart';
+import '../prefs/app_prefs.dart';
 
 final getIt = GetIt.instance;
 
@@ -20,7 +22,13 @@ Future<void> setupLocator() async {
   // Email verifikasi dan reset password dikirim dalam Bahasa Indonesia.
   await auth.setLanguageCode('id');
 
+  final notifikasi = NotifikasiService();
+  final (prefs, _) = await (AppPrefs.load(), notifikasi.init()).wait;
+
   getIt
+    // Layanan perangkat
+    ..registerSingleton<AppPrefs>(prefs)
+    ..registerSingleton<NotifikasiService>(notifikasi)
     // Sumber data
     ..registerSingleton<FirebaseAuth>(auth)
     ..registerSingleton<FirebaseFirestore>(FirebaseFirestore.instance)

@@ -11,8 +11,28 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/tab_header.dart';
+import '../../data/models/beasiswa.dart';
+import '../../widgets/app_badge.dart';
 import 'beasiswa_provider.dart';
+import 'ikuti_provider.dart';
 import 'widgets/beasiswa_card.dart';
+
+/// Kartu beasiswa dengan badge "Diikuti" kalau pengguna mengikutinya.
+class _Kartu extends StatelessWidget {
+  const _Kartu(this.b);
+
+  final Beasiswa b;
+
+  @override
+  Widget build(BuildContext context) {
+    final diikuti = context.select<IkutiProvider, bool>((p) => p.isIkuti(b.id));
+    return BeasiswaCard(
+      b,
+      trailing: diikuti ? const AppBadge('Diikuti', tone: BadgeTone.primary) : null,
+      onTap: () => context.push(Routes.detailBeasiswa(b.id)),
+    );
+  }
+}
 
 /// Tab Beasiswa: cari, filter negara dan jenjang, lalu buka detail.
 class BeasiswaScreen extends StatelessWidget {
@@ -85,10 +105,7 @@ class BeasiswaScreen extends StatelessWidget {
             UiSuccess() => SliverList.separated(
               itemCount: list.length,
               separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (context, i) => BeasiswaCard(
-                list[i],
-                onTap: () => context.push(Routes.detailBeasiswa(list[i].id)),
-              ),
+              itemBuilder: (context, i) => _Kartu(list[i]),
             ),
           },
         ),

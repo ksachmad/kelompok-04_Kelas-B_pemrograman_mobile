@@ -17,6 +17,7 @@ import '../../widgets/list_row.dart';
 import '../../widgets/menu_tile.dart';
 import '../../widgets/tab_header.dart';
 import '../auth/auth_provider.dart';
+import 'widgets/notifikasi_menu.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -77,6 +78,8 @@ class _ProfilPengguna extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.page, 8, AppSpacing.page, 24),
             children: [
+              const NotifikasiMenu(),
+              const SizedBox(height: 16),
               if (user.isAdmin) ...[
                 ListCard(
                   dividerIndent: 64,
