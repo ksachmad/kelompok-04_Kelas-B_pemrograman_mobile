@@ -13,6 +13,8 @@ import '../../core/utils/validators.dart';
 import '../../data/repositories/auth_failure.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/fill_scroll_view.dart';
+import '../../widgets/hero_icon_box.dart';
 import 'auth_provider.dart';
 import 'widgets/auth_switch_link.dart';
 
@@ -63,71 +65,65 @@ class _LoginScreenState extends State<LoginScreen> {
         body: DecoratedBox(
           decoration: const BoxDecoration(gradient: AppGradients.fajar),
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.form, 32, AppSpacing.form, 24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
-                  child: IntrinsicHeight(
-                    child: AutofillGroup(
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const _Logo(),
-                            const SizedBox(height: 16),
-                            Text('Masuk ke StudiLuar', style: AppText.display),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Simpan kampus incaran dan dapatkan pengingat deadline beasiswa.',
-                              style: AppText.body.copyWith(color: AppColors.inkMuted),
-                            ),
-                            const SizedBox(height: 16),
-                            AppTextField(
-                              label: 'Email',
-                              hint: 'nama@email.com',
-                              controller: _email,
-                              validator: Validators.email,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [AutofillHints.email],
-                            ),
-                            const SizedBox(height: 16),
-                            AppTextField(
-                              label: 'Password',
-                              hint: 'Password kamu',
-                              controller: _password,
-                              validator: Validators.wajib('Password'),
-                              password: true,
-                              textInputAction: TextInputAction.done,
-                              autofillHints: const [AutofillHints.password],
-                              onSubmitted: (_) => _submit(),
-                            ),
-                            const SizedBox(height: 16),
-                            AppButton(label: 'Masuk', onPressed: _submit, loading: _loading),
-                            const SizedBox(height: 16),
-                            AuthSwitchLink(
-                              question: 'Belum punya akun?',
-                              action: 'Daftar',
-                              onTap: () => context.push(Routes.register),
-                            ),
-                            const Spacer(),
-                            const SizedBox(height: 16),
-                            AppButton.tonal(label: 'Lanjut sebagai tamu', onPressed: _asGuest),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: double.infinity,
-                              child: Text(
-                                'Tamu bisa menjelajah negara, kampus, dan beasiswa tanpa login.',
-                                style: AppText.caption.copyWith(color: AppColors.inkMuted),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ],
+            child: FillScrollView(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.form, 32, AppSpacing.form, 24),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Logo: satu-satunya elemen bergradient Rute di layar ini.
+                      const HeroIconBox(AppIcons.cap),
+                      const SizedBox(height: 16),
+                      Text('Masuk ke StudiLuar', style: AppText.display),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Simpan kampus incaran dan dapatkan pengingat deadline beasiswa.',
+                        style: AppText.body.copyWith(color: AppColors.inkMuted),
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Email',
+                        hint: 'nama@email.com',
+                        controller: _email,
+                        validator: Validators.email,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Password',
+                        hint: 'Password kamu',
+                        controller: _password,
+                        validator: Validators.wajib('Password'),
+                        password: true,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.password],
+                        onSubmitted: (_) => _submit(),
+                      ),
+                      const SizedBox(height: 16),
+                      AppButton(label: 'Masuk', onPressed: _submit, loading: _loading),
+                      const SizedBox(height: 16),
+                      AuthSwitchLink(
+                        question: 'Belum punya akun?',
+                        action: 'Daftar',
+                        onTap: () => context.push(Routes.register),
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: 16),
+                      AppButton.tonal(label: 'Lanjut sebagai tamu', onPressed: _asGuest),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Text(
+                          'Tamu bisa menjelajah negara, kampus, dan beasiswa tanpa login.',
+                          style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -135,24 +131,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Logo login: satu-satunya elemen bergradient Rute di layar ini.
-class _Logo extends StatelessWidget {
-  const _Logo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 56,
-      height: 56,
-      decoration: BoxDecoration(
-        gradient: AppGradients.rute,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: const Icon(AppIcons.cap, color: Colors.white, size: 28),
     );
   }
 }

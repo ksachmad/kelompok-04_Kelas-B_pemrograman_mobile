@@ -13,9 +13,10 @@ String? resolveRedirect(AuthState state, String location) {
     AuthSignedOut() => diLayarAuth ? null : Routes.login,
     AuthUnverified() => location == Routes.verifikasiEmail ? null : Routes.verifikasiEmail,
     // Tamu boleh membuka login/register dari ajakan login.
-    AuthGuest() => (location == Routes.splash || location == Routes.verifikasiEmail || keAdmin)
-        ? Routes.negara
-        : null,
+    AuthGuest() =>
+      (location == Routes.splash || location == Routes.verifikasiEmail || keAdmin)
+          ? Routes.negara
+          : null,
     AuthSignedIn(:final user) => diLayarMasuk || (keAdmin && !user.isAdmin) ? Routes.negara : null,
   };
 }

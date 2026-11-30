@@ -43,11 +43,17 @@ class TabHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (greeting != null)
-                          Text(greeting!, style: AppText.caption.copyWith(color: AppColors.inkMuted)),
+                          Text(
+                            greeting!,
+                            style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                          ),
                         Text(title, style: AppText.h1),
                         if (subtitle != null) ...[
                           const SizedBox(height: 4),
-                          Text(subtitle!, style: AppText.caption.copyWith(color: AppColors.inkMuted)),
+                          Text(
+                            subtitle!,
+                            style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                          ),
                         ],
                       ],
                     ),
@@ -55,10 +61,7 @@ class TabHeader extends StatelessWidget {
                   ?trailing,
                 ],
               ),
-              if (child != null) ...[
-                const SizedBox(height: 16),
-                child!,
-              ],
+              if (child != null) ...[const SizedBox(height: 16), child!],
             ],
           ),
         ),

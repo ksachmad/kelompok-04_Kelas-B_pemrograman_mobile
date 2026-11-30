@@ -5,12 +5,8 @@ import '../core/theme/app_text.dart';
 
 /// Avatar bulat berisi inisial. [hero] memakai gradient Rute (hanya satu per layar).
 class InitialsAvatar extends StatelessWidget {
-  const InitialsAvatar({
-    super.key,
-    required this.initials,
-    this.size = 44,
-    this.hero = false,
-  }) : icon = null;
+  const InitialsAvatar({super.key, required this.initials, this.size = 44, this.hero = false})
+    : icon = null;
 
   const InitialsAvatar.icon({
     super.key,
@@ -38,10 +34,7 @@ class InitialsAvatar extends StatelessWidget {
       ),
       child: icon != null
           ? Icon(icon, color: fg, size: size * 0.4)
-          : Text(
-              initials,
-              style: (hero ? AppText.h3 : AppText.label).copyWith(color: fg),
-            ),
+          : Text(initials, style: (hero ? AppText.h3 : AppText.label).copyWith(color: fg)),
     );
   }
 }

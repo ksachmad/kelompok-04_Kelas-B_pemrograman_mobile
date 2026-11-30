@@ -10,9 +10,10 @@ import '../../core/theme/app_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/app_user.dart';
 import '../../widgets/app_badge.dart';
-import '../../widgets/app_button.dart';
+import '../../widgets/auth_cta.dart';
 import '../../widgets/initials_avatar.dart';
-import '../../widgets/menu_card.dart';
+import '../../widgets/list_row.dart';
+import '../../widgets/menu_tile.dart';
 import '../../widgets/tab_header.dart';
 import '../auth/auth_provider.dart';
 
@@ -38,10 +39,7 @@ class _ProfilPengguna extends StatelessWidget {
         title: const Text('Keluar dari akun?'),
         content: const Text('Kamu bisa masuk lagi kapan saja.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
@@ -89,23 +87,29 @@ class _ProfilPengguna extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(AppSpacing.page, 8, AppSpacing.page, 24),
             children: [
               if (user.isAdmin) ...[
-                MenuCard(children: [
-                  MenuTile(
-                    icon: AppIcons.shield,
-                    label: 'Panel admin',
-                    onTap: () => context.push(Routes.admin),
-                  ),
-                ]),
+                ListCard(
+                  dividerIndent: 64,
+                  children: [
+                    MenuTile(
+                      icon: AppIcons.shield,
+                      label: 'Panel admin',
+                      onTap: () => context.push(Routes.admin),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 16),
               ],
-              MenuCard(children: [
-                MenuTile(
-                  icon: AppIcons.logout,
-                  label: 'Keluar',
-                  danger: true,
-                  onTap: () => _konfirmasiKeluar(context),
-                ),
-              ]),
+              ListCard(
+                dividerIndent: 64,
+                children: [
+                  MenuTile(
+                    icon: AppIcons.logout,
+                    label: 'Keluar',
+                    danger: true,
+                    onTap: () => _konfirmasiKeluar(context),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -143,18 +147,9 @@ class _ProfilTamu extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 8, AppSpacing.page, 0),
-          child: Column(
-            children: [
-              AppButton(label: 'Masuk', onPressed: () => context.push(Routes.login)),
-              const SizedBox(height: 12),
-              AppButton.tonal(
-                label: 'Daftar akun',
-                onPressed: () => context.push(Routes.register),
-              ),
-            ],
-          ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(AppSpacing.page, 8, AppSpacing.page, 0),
+          child: AuthCtaButtons(),
         ),
       ],
     );

@@ -34,7 +34,5 @@ abstract final class AppGradients {
   );
 
   /// Hanya untuk satu elemen hero per layar.
-  static const rute = LinearGradient(
-    colors: [AppColors.primary, AppColors.periwinkle],
-  );
+  static const rute = LinearGradient(colors: [AppColors.primary, AppColors.periwinkle]);
 }

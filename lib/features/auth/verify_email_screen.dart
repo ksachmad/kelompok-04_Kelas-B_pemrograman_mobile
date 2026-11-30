@@ -10,6 +10,8 @@ import '../../core/theme/app_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/auth_failure.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/fill_scroll_view.dart';
+import '../../widgets/hero_icon_box.dart';
 import '../../widgets/info_banner.dart';
 import 'auth_provider.dart';
 import 'auth_state.dart';
@@ -93,64 +95,45 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.form, 32, AppSpacing.form, 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 56),
-              child: IntrinsicHeight(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        child: FillScrollView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.form, 32, AppSpacing.form, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const HeroIconBox(AppIcons.mailCheck),
+              const SizedBox(height: 16),
+              Text('Cek email kamu', style: AppText.display),
+              const SizedBox(height: 6),
+              Text.rich(
+                TextSpan(
+                  style: AppText.body.copyWith(color: AppColors.inkMuted),
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        gradient: AppGradients.rute,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: const Icon(AppIcons.mailCheck, color: Colors.white, size: 28),
-                    ),
-                    const SizedBox(height: 16),
-                    Text('Cek email kamu', style: AppText.display),
-                    const SizedBox(height: 6),
-                    Text.rich(
-                      TextSpan(
-                        style: AppText.body.copyWith(color: AppColors.inkMuted),
-                        children: [
-                          const TextSpan(text: 'Kami mengirim link verifikasi ke '),
-                          TextSpan(text: email, style: AppText.bodyStrong),
-                          const TextSpan(text: '. Buka link itu, lalu kembali ke sini.'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const InfoBanner(
-                      icon: AppIcons.mail,
-                      message: 'Tidak ada di kotak masuk? Cek folder spam atau promosi.',
-                    ),
-                    const Spacer(),
-                    const SizedBox(height: 16),
-                    AppButton(
-                      label: 'Saya sudah verifikasi',
-                      onPressed: _check,
-                      loading: _checking,
-                    ),
-                    const SizedBox(height: 12),
-                    AppButton.tonal(
-                      label: _cooldown > 0 ? 'Kirim ulang ($_cooldown detik)' : 'Kirim ulang email',
-                      onPressed: _cooldown > 0 ? null : _resend,
-                      loading: _sending,
-                    ),
-                    const SizedBox(height: 4),
-                    AppButton.text(
-                      label: 'Pakai email lain',
-                      onPressed: () => context.read<AuthProvider>().signOut(),
-                    ),
+                    const TextSpan(text: 'Kami mengirim link verifikasi ke '),
+                    TextSpan(text: email, style: AppText.bodyStrong),
+                    const TextSpan(text: '. Buka link itu, lalu kembali ke sini.'),
                   ],
                 ),
               ),
-            ),
+              const SizedBox(height: 16),
+              const InfoBanner(
+                icon: AppIcons.mail,
+                message: 'Tidak ada di kotak masuk? Cek folder spam atau promosi.',
+              ),
+              const Spacer(),
+              const SizedBox(height: 16),
+              AppButton(label: 'Saya sudah verifikasi', onPressed: _check, loading: _checking),
+              const SizedBox(height: 12),
+              AppButton.tonal(
+                label: _cooldown > 0 ? 'Kirim ulang ($_cooldown detik)' : 'Kirim ulang email',
+                onPressed: _cooldown > 0 ? null : _resend,
+                loading: _sending,
+              ),
+              const SizedBox(height: 4),
+              AppButton.text(
+                label: 'Pakai email lain',
+                onPressed: () => context.read<AuthProvider>().signOut(),
+              ),
+            ],
           ),
         ),
       ),

@@ -27,18 +27,18 @@ GoRouter createRouter(AuthProvider auth) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.negara, builder: (_, _) => const BerandaScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.beasiswa, builder: (_, _) => const BeasiswaScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.incaran, builder: (_, _) => const IncaranScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.profil, builder: (_, _) => const ProfilScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.negara, builder: (_, _) => const BerandaScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.beasiswa, builder: (_, _) => const BeasiswaScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.incaran, builder: (_, _) => const IncaranScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.profil, builder: (_, _) => const ProfilScreen())],
+          ),
         ],
       ),
       // Dilindungi redirect (khusus admin) dan Security Rules.

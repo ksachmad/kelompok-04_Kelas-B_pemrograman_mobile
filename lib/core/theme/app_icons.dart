@@ -24,4 +24,8 @@ abstract final class AppIcons {
   static const IconData clock = LucideIcons.clock;
   static const IconData eye = LucideIcons.eye;
   static const IconData eyeOff = LucideIcons.eyeOff;
+  static const IconData wifiOff = LucideIcons.wifiOff;
+  static const IconData alert = LucideIcons.circleAlert;
+  static const IconData searchX = LucideIcons.searchX;
+  static const IconData kampus = LucideIcons.building2;
 }

@@ -12,12 +12,7 @@ enum Role {
 
 /// Profil di `users/{uid}`.
 class AppUser {
-  const AppUser({
-    required this.uid,
-    required this.nama,
-    required this.email,
-    required this.role,
-  });
+  const AppUser({required this.uid, required this.nama, required this.email, required this.role});
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> data) {
     return AppUser(

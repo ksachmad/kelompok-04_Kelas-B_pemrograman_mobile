@@ -24,9 +24,9 @@ class AuthProvider extends ChangeNotifier {
   AuthState get state => _state;
 
   AppUser? get user => switch (_state) {
-        AuthSignedIn(:final user) => user,
-        _ => null,
-      };
+    AuthSignedIn(:final user) => user,
+    _ => null,
+  };
 
   bool get isAdmin => user?.isAdmin ?? false;
 
@@ -50,7 +50,9 @@ class AuthProvider extends ChangeNotifier {
     if (_watchedUid == u.uid) return;
     _stopProfile();
     _watchedUid = u.uid;
-    _profileSub = _repo.watchProfile(u.uid).listen(
+    _profileSub = _repo
+        .watchProfile(u.uid)
+        .listen(
           (profile) => _onProfile(u, profile),
           onError: (Object _) => _set(AuthSignedIn(_fallbackUser(u))),
         );
@@ -73,12 +75,8 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  AppUser _fallbackUser(User u) => AppUser(
-        uid: u.uid,
-        nama: u.displayName ?? '',
-        email: u.email ?? '',
-        role: Role.pelajar,
-      );
+  AppUser _fallbackUser(User u) =>
+      AppUser(uid: u.uid, nama: u.displayName ?? '', email: u.email ?? '', role: Role.pelajar);
 
   void _stopProfile() {
     _profileSub?.cancel();
@@ -88,11 +86,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> signIn(String email, String password) => _repo.signIn(email, password);
 
-  Future<void> register({
-    required String nama,
-    required String email,
-    required String password,
-  }) =>
+  Future<void> register({required String nama, required String email, required String password}) =>
       _repo.register(nama: nama, email: email, password: password);
 
   Future<void> resendVerification() => _repo.sendEmailVerification();

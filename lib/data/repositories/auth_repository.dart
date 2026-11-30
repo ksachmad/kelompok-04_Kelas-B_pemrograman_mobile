@@ -17,15 +17,11 @@ class AuthRepository {
   User? get currentUser => _auth.currentUser;
 
   Future<void> signIn(String email, String password) => _guard(() async {
-        await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
-      });
+    await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+  });
 
   /// Membuat akun, profil `users/{uid}` (role pelajar), lalu mengirim email verifikasi.
-  Future<void> register({
-    required String nama,
-    required String email,
-    required String password,
-  }) =>
+  Future<void> register({required String nama, required String email, required String password}) =>
       _guard(() async {
         final cred = await _auth.createUserWithEmailAndPassword(
           email: email.trim(),
@@ -38,23 +34,24 @@ class AuthRepository {
       });
 
   Future<void> sendEmailVerification() => _guard(() async {
-        await _auth.currentUser?.sendEmailVerification();
-      });
+    await _auth.currentUser?.sendEmailVerification();
+  });
 
   /// Memuat ulang status verifikasi. Kalau sudah terverifikasi, token diperbarui
   /// supaya rules membaca `email_verified: true`.
   Future<bool> reloadVerification() => _guard(() async {
-        await _auth.currentUser?.reload();
-        final user = _auth.currentUser;
-        if (user == null || !user.emailVerified) return false;
-        await user.getIdToken(true);
-        return true;
-      });
+    await _auth.currentUser?.reload();
+    final user = _auth.currentUser;
+    if (user == null || !user.emailVerified) return false;
+    await user.getIdToken(true);
+    return true;
+  });
 
   Stream<AppUser?> watchProfile(String uid) {
-    return _users.doc(uid).snapshots().map(
-          (snap) => snap.exists ? AppUser.fromMap(uid, snap.data()!) : null,
-        );
+    return _users
+        .doc(uid)
+        .snapshots()
+        .map((snap) => snap.exists ? AppUser.fromMap(uid, snap.data()!) : null);
   }
 
   /// Membuat profil yang hilang, atau menyamakan email profil dengan email Auth

@@ -37,30 +37,28 @@ abstract final class AppTheme {
   );
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
-      primaryContainer: AppColors.primaryTint,
-      onPrimaryContainer: AppColors.primary,
-      surface: AppColors.surface,
-      onSurface: AppColors.ink,
-      onSurfaceVariant: AppColors.inkMuted,
-      outline: AppColors.line,
-      outlineVariant: AppColors.line,
-      error: AppColors.danger,
-      onError: Colors.white,
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary, brightness: Brightness.light)
+        .copyWith(
+          primary: AppColors.primary,
+          onPrimary: Colors.white,
+          primaryContainer: AppColors.primaryTint,
+          onPrimaryContainer: AppColors.primary,
+          surface: AppColors.surface,
+          onSurface: AppColors.ink,
+          onSurfaceVariant: AppColors.inkMuted,
+          outline: AppColors.line,
+          outlineVariant: AppColors.line,
+          error: AppColors.danger,
+          onError: Colors.white,
+        );
 
     final controlShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.control),
     );
     OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          borderSide: BorderSide(color: color, width: width),
-        );
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      borderSide: BorderSide(color: color, width: width),
+    );
 
     return ThemeData(
       useMaterial3: true,

@@ -47,10 +47,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       // Setelah akun dibuat, router otomatis pindah ke layar verifikasi email.
       await context.read<AuthProvider>().register(
-            nama: _nama.text,
-            email: _email.text,
-            password: _password.text,
-          );
+        nama: _nama.text,
+        email: _email.text,
+        password: _password.text,
+      );
       TextInput.finishAutofillContext();
     } on AuthFailure catch (e) {
       if (mounted) context.showSnack(e.message);
@@ -127,11 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 16),
                   AppButton(label: 'Daftar', onPressed: _submit, loading: _loading),
                   const SizedBox(height: 16),
-                  AuthSwitchLink(
-                    question: 'Sudah punya akun?',
-                    action: 'Masuk',
-                    onTap: _toLogin,
-                  ),
+                  AuthSwitchLink(question: 'Sudah punya akun?', action: 'Masuk', onTap: _toLogin),
                 ],
               ),
             ),

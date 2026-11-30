@@ -1,10 +1,8 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/router/routes.dart';
 import '../../core/theme/app_icons.dart';
-import '../../widgets/app_button.dart';
+import '../../widgets/auth_cta.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/tab_header.dart';
 import '../auth/auth_provider.dart';
@@ -23,17 +21,11 @@ class IncaranScreen extends StatelessWidget {
         const TabHeader(title: 'Incaran saya'),
         Expanded(
           child: isGuest
-              ? EmptyState(
+              ? const EmptyState(
                   icon: AppIcons.bookmark,
                   title: 'Masuk untuk menyimpan incaran',
                   message: 'Simpan kampus incaran dan pantau status pendaftarannya.',
-                  actions: [
-                    AppButton(label: 'Masuk', onPressed: () => context.push(Routes.login)),
-                    AppButton.tonal(
-                      label: 'Daftar akun',
-                      onPressed: () => context.push(Routes.register),
-                    ),
-                  ],
+                  actions: [AuthCtaButtons()],
                 )
               : const EmptyState(
                   icon: AppIcons.bookmark,

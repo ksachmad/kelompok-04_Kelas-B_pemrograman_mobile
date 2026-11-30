@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_icons.dart';
 import '../core/theme/app_text.dart';
+import 'app_button.dart';
 
 /// Keadaan kosong atau error: ikon dalam lingkaran, judul, pesan, dan aksi opsional.
 class EmptyState extends StatelessWidget {
@@ -12,6 +14,13 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.actions = const [],
   });
+
+  /// Keadaan error standar dengan tombol "Coba lagi".
+  EmptyState.error({super.key, required String pesan, required VoidCallback onRetry})
+    : icon = AppIcons.wifiOff,
+      title = 'Gagal memuat',
+      message = pesan,
+      actions = [AppButton.tonal(label: 'Coba lagi', onPressed: onRetry, expand: false)];
 
   final IconData icon;
   final String title;
@@ -29,10 +38,7 @@ class EmptyState extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryTint,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
               child: Icon(icon, size: 28, color: AppColors.primary),
             ),
             const SizedBox(height: 16),
