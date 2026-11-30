@@ -1,8 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 
+import '../../data/local/app_database.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/beasiswa_repository.dart';
+import '../../data/repositories/kampus_repository.dart';
+import '../../data/repositories/kurs_repository.dart';
+import '../../data/repositories/negara_repository.dart';
+import '../../data/sources/countries_api.dart';
+import '../../data/sources/frankfurter_api.dart';
+import '../../data/sources/kampus_dataset.dart';
 
 final getIt = GetIt.instance;
 
@@ -12,7 +21,18 @@ Future<void> setupLocator() async {
   await auth.setLanguageCode('id');
 
   getIt
+    // Sumber data
     ..registerSingleton<FirebaseAuth>(auth)
     ..registerSingleton<FirebaseFirestore>(FirebaseFirestore.instance)
-    ..registerLazySingleton<AuthRepository>(() => AuthRepository(getIt(), getIt()));
+    ..registerSingleton<http.Client>(http.Client())
+    ..registerSingleton<AppDatabase>(AppDatabase())
+    ..registerLazySingleton(() => CountriesApi(getIt()))
+    ..registerLazySingleton(() => KampusDataset(getIt()))
+    ..registerLazySingleton(() => FrankfurterApi(getIt()))
+    // Repository
+    ..registerLazySingleton(() => AuthRepository(getIt(), getIt()))
+    ..registerLazySingleton(() => NegaraRepository(getIt(), getIt()))
+    ..registerLazySingleton(() => KampusRepository(getIt(), getIt()))
+    ..registerLazySingleton(() => KursRepository(getIt()))
+    ..registerLazySingleton(() => BeasiswaRepository(getIt()));
 }
