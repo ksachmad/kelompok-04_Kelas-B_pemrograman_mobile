@@ -2,21 +2,26 @@ import '../../features/auth/auth_state.dart';
 import 'routes.dart';
 
 /// Aturan redirect go_router. Dipisah sebagai fungsi murni supaya bisa dites.
-String? resolveRedirect(AuthState state, String location) {
+///
+/// Urutan: splash selama sesi dicek → onboarding (sekali per instalasi) → aturan per status akun.
+String? resolveRedirect(AuthState state, String location, {bool onboardingSelesai = true}) {
+  if (state is AuthChecking) return location == Routes.splash ? null : Routes.splash;
+  if (!onboardingSelesai) return location == Routes.onboarding ? null : Routes.onboarding;
+
   final diLayarAuth = location == Routes.login || location == Routes.register;
-  final diLayarMasuk =
-      diLayarAuth || location == Routes.splash || location == Routes.verifikasiEmail;
+  final diLayarPembuka =
+      location == Routes.splash ||
+      location == Routes.onboarding ||
+      location == Routes.verifikasiEmail;
   final keAdmin = location == Routes.admin || location.startsWith('${Routes.admin}/');
 
   return switch (state) {
-    AuthChecking() => location == Routes.splash ? null : Routes.splash,
+    AuthChecking() => null,
     AuthSignedOut() => diLayarAuth ? null : Routes.login,
     AuthUnverified() => location == Routes.verifikasiEmail ? null : Routes.verifikasiEmail,
     // Tamu boleh membuka login/register dari ajakan login.
-    AuthGuest() =>
-      (location == Routes.splash || location == Routes.verifikasiEmail || keAdmin)
-          ? Routes.negara
-          : null,
-    AuthSignedIn(:final user) => diLayarMasuk || (keAdmin && !user.isAdmin) ? Routes.negara : null,
+    AuthGuest() => diLayarPembuka || keAdmin ? Routes.negara : null,
+    AuthSignedIn(:final user) =>
+      diLayarAuth || diLayarPembuka || (keAdmin && !user.isAdmin) ? Routes.negara : null,
   };
 }
