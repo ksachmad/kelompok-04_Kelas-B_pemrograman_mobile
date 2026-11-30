@@ -6,6 +6,7 @@ import 'core/di/locator.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
+import 'features/negara/jelajah_provider.dart';
 
 class StudiLuarApp extends StatefulWidget {
   const StudiLuarApp({super.key});
@@ -27,8 +28,12 @@ class _StudiLuarAppState extends State<StudiLuarApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: _auth,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: _auth),
+        // Dibuat saat tab Negara pertama kali dibuka; langsung mulai memuat data.
+        ChangeNotifierProvider(create: (_) => JelajahProvider(getIt(), getIt())..muat()),
+      ],
       child: MaterialApp.router(
         title: 'StudiLuar',
         debugShowCheckedModeBanner: false,

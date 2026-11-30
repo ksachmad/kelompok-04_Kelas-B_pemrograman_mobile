@@ -7,7 +7,11 @@ import '../../features/auth/register_screen.dart';
 import '../../features/auth/verify_email_screen.dart';
 import '../../features/beasiswa/beasiswa_screen.dart';
 import '../../features/incaran/incaran_screen.dart';
+import '../../features/kampus/detail_kampus_screen.dart';
 import '../../features/negara/beranda_screen.dart';
+import '../../features/negara/detail_negara_screen.dart';
+import '../../features/negara/negara_list_screen.dart';
+import '../../features/negara/pencarian_screen.dart';
 import '../../features/onboarding/splash_screen.dart';
 import '../../features/profil/profil_screen.dart';
 import 'app_shell.dart';
@@ -28,7 +32,27 @@ GoRouter createRouter(AuthProvider auth) {
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.negara, builder: (_, _) => const BerandaScreen())],
+            routes: [
+              GoRoute(
+                path: Routes.negara,
+                builder: (_, _) => const BerandaScreen(),
+                routes: [
+                  // Path statis harus sebelum ':kode'.
+                  GoRoute(path: 'semua', builder: (_, _) => const NegaraListScreen()),
+                  GoRoute(path: 'cari', builder: (_, _) => const PencarianScreen()),
+                  GoRoute(
+                    path: ':kode',
+                    builder: (_, s) => DetailNegaraScreen(kode: s.pathParameters['kode']!),
+                    routes: [
+                      GoRoute(
+                        path: 'kampus/:kampusId',
+                        builder: (_, s) => DetailKampusScreen(id: s.pathParameters['kampusId']!),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.beasiswa, builder: (_, _) => const BeasiswaScreen())],

@@ -14,10 +14,20 @@ class KampusRepository {
 
   static const _kunciSiap = 'kampus_siap';
 
+  Future<void>? _proses;
+
   Future<bool> get siap async => await _db.getMeta(_kunciSiap) == '1';
 
-  /// Unduh dan simpan dataset kalau belum ada. Aman dipanggil berkali-kali.
-  Future<void> pastikanDataset() async {
+  /// Unduh dan simpan dataset kalau belum ada. Pemanggil yang bersamaan menunggu
+  /// proses yang sama; kalau gagal, panggilan berikutnya mencoba lagi.
+  Future<void> pastikanDataset() {
+    return _proses ??= _pastikan().catchError((Object e) {
+      _proses = null;
+      throw e;
+    });
+  }
+
+  Future<void> _pastikan() async {
     if (await siap) return;
     final body = await _dataset.download();
     final kampus = await compute(parseKampus, body);
