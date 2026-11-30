@@ -22,6 +22,8 @@ class BeasiswaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.watch<BeasiswaProvider>();
     final list = p.terfilter;
+    // Filter hanya berguna kalau sudah ada beasiswa.
+    final adaData = p.semua.dataOrNull?.isNotEmpty ?? false;
 
     return CustomScrollView(
       slivers: [
@@ -32,25 +34,27 @@ class BeasiswaScreen extends StatelessWidget {
             child: SearchField(hint: 'Cari beasiswa', onChanged: p.cari),
           ),
         ),
-        SliverToBoxAdapter(
-          child: ChipBar<String?>(
-            options: [null, ...p.pilihanNegara.map((n) => n.$1)],
-            selected: p.negara,
-            labelOf: (kode) =>
-                kode == null ? 'Semua' : p.pilihanNegara.firstWhere((n) => n.$1 == kode).$2,
-            onSelected: p.pilihNegara,
+        if (adaData) ...[
+          SliverToBoxAdapter(
+            child: ChipBar<String?>(
+              options: [null, ...p.pilihanNegara.map((n) => n.$1)],
+              selected: p.negara,
+              labelOf: (kode) =>
+                  kode == null ? 'Semua' : p.pilihanNegara.firstWhere((n) => n.$1 == kode).$2,
+              onSelected: p.pilihNegara,
+            ),
           ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 8)),
-        SliverToBoxAdapter(
-          child: ChipBar<String?>(
-            options: const [null, ...BeasiswaProvider.jenjangTersedia],
-            selected: p.jenjang,
-            labelOf: (j) => j ?? 'Semua jenjang',
-            onSelected: p.pilihJenjang,
+          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+          SliverToBoxAdapter(
+            child: ChipBar<String?>(
+              options: const [null, ...BeasiswaProvider.jenjangTersedia],
+              selected: p.jenjang,
+              labelOf: (j) => j ?? 'Semua jenjang',
+              onSelected: p.pilihJenjang,
+            ),
           ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        ],
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, 24),
           sliver: switch (p.semua) {
