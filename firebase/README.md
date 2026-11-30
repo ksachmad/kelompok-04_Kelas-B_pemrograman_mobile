@@ -116,4 +116,12 @@ npm run seed
 npm run make-admin -- admin@email.com
 ```
 
+Di PowerShell (Windows), set path kunci dengan `$env:`, dan beri spasi setelah `--`:
+
+```powershell
+$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\Users\nama\keys\studiluar-admin.json"
+npm run seed
+npm run make-admin -- admin@email.com
+```
+
 Data beasiswa di skrip seed adalah **data contoh**: nama, deadline, dan link (`example.org`) bukan informasi beasiswa sungguhan. Deadline dihitung relatif dari hari skrip dijalankan, jadi jalankan ulang sehari sebelum demo.
