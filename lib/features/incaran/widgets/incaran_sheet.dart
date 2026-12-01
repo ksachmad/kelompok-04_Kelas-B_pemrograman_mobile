@@ -20,7 +20,6 @@ import '../incaran_provider.dart';
 Future<void> showIncaranSheet(BuildContext context, String kampusId) {
   return showAppSheet<void>(
     context,
-    isScrollControlled: true,
     builder: (_) => ChangeNotifierProvider.value(
       value: context.read<IncaranProvider>(),
       child: _Sheet(kampusId: kampusId, pageContext: context),

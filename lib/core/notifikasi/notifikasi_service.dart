@@ -131,7 +131,8 @@ class NotifikasiService {
       id: 1,
       title: 'Tes notifikasi StudiLuar',
       body: 'Notifikasi berjalan. Pengingat deadline akan muncul seperti ini.',
-      notificationDetails: const NotificationDetails(android: _kanalPengingat),    );
+      notificationDetails: const NotificationDetails(android: _kanalPengingat),
+    );
   }
 
   /// Menampilkan pesan FCM saat aplikasi sedang terbuka.
