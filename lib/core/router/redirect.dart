@@ -1,6 +1,16 @@
 import '../../features/auth/auth_state.dart';
 import 'routes.dart';
 
+/// True kalau pengguna sudah melewati splash, onboarding, dan layar masuk, sehingga
+/// layar dari notifikasi boleh dibuka di atasnya.
+bool siapBukaDariNotifikasi(String location) => !const {
+  Routes.splash,
+  Routes.onboarding,
+  Routes.login,
+  Routes.register,
+  Routes.verifikasiEmail,
+}.contains(location);
+
 /// Aturan redirect go_router. Dipisah sebagai fungsi murni supaya bisa dites.
 ///
 /// Urutan: splash sampai sesi dicek dan animasi selesai → onboarding (sekali per instalasi)

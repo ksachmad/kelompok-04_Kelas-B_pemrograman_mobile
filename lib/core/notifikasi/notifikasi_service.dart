@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -12,7 +13,9 @@ import 'jadwal_pengingat.dart';
 class NotifikasiService {
   final _plugin = FlutterLocalNotificationsPlugin();
 
-  static const _payloadPengingat = 'pengingat:';
+  /// Beasiswa dari notifikasi pengingat yang diketuk, menunggu dibuka oleh aplikasi.
+  final tujuanBeasiswa = ValueNotifier<String?>(null);
+
   static const _ikon = 'ic_notifikasi';
 
   static const _kanalPengingat = AndroidNotificationDetails(
@@ -48,7 +51,14 @@ class NotifikasiService {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings(_ikon)),
+      // Aplikasi masih hidup (terbuka atau di latar belakang) saat notifikasi diketuk.
+      onDidReceiveNotificationResponse: (r) => _tandaiTujuan(r.payload),
     );
+    // Aplikasi dibuka dari keadaan mati lewat notifikasi.
+    final peluncuran = await _plugin.getNotificationAppLaunchDetails();
+    if (peluncuran?.didNotificationLaunchApp ?? false) {
+      _tandaiTujuan(peluncuran!.notificationResponse?.payload);
+    }
     // Kanal ini juga dipakai FCM saat aplikasi di latar belakang (lihat AndroidManifest),
     // jadi harus sudah ada sebelum pesan pertama datang.
     await _android?.createNotificationChannel(
@@ -59,6 +69,11 @@ class NotifikasiService {
         importance: Importance.high,
       ),
     );
+  }
+
+  void _tandaiTujuan(String? payload) {
+    final id = beasiswaDariPayload(payload);
+    if (id != null) tujuanBeasiswa.value = id;
   }
 
   Future<bool> get diizinkan async => await _android?.areNotificationsEnabled() ?? false;
@@ -72,21 +87,23 @@ class NotifikasiService {
     final sekarang = DateTime.now();
     final jadwal = [
       for (final i in diikuti)
-        ...hitungJadwal(
+        for (final j in hitungJadwal(
           beasiswaId: i.beasiswaId,
           nama: i.nama,
           deadline: i.deadline,
           sekarang: sekarang,
-        ),
+        ))
+          (j, i.beasiswaId),
     ];
-    final idDiinginkan = {for (final j in jadwal) j.id};
+    final idDiinginkan = {for (final (j, _) in jadwal) j.id};
 
     final pending = await _plugin.pendingNotificationRequests();
     for (final p in pending) {
-      final pengingat = p.payload?.startsWith(_payloadPengingat) ?? false;
-      if (pengingat && !idDiinginkan.contains(p.id)) await _plugin.cancel(id: p.id);
+      if (payloadIsPengingat(p.payload) && !idDiinginkan.contains(p.id)) {
+        await _plugin.cancel(id: p.id);
+      }
     }
-    for (final j in jadwal) {
+    for (final (j, beasiswaId) in jadwal) {
       await _plugin.zonedSchedule(
         id: j.id,
         title: j.judul,
@@ -101,7 +118,8 @@ class NotifikasiService {
         notificationDetails: const NotificationDetails(android: _kanalPengingat),
         // Pengingat tidak butuh exact alarm; meleset beberapa menit tidak masalah.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        payload: '$_payloadPengingat${j.id}',
+        // Dibaca saat notifikasi diketuk untuk membuka detail beasiswa.
+        payload: payloadPengingat(beasiswaId),
       );
     }
   }
@@ -113,8 +131,7 @@ class NotifikasiService {
       id: 1,
       title: 'Tes notifikasi StudiLuar',
       body: 'Notifikasi berjalan. Pengingat deadline akan muncul seperti ini.',
-      notificationDetails: const NotificationDetails(android: _kanalPengingat),
-    );
+      notificationDetails: const NotificationDetails(android: _kanalPengingat),    );
   }
 
   /// Menampilkan pesan FCM saat aplikasi sedang terbuka.

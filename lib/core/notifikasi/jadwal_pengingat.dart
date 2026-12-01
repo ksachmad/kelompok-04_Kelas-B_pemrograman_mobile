@@ -20,6 +20,20 @@ class JadwalPengingat {
 /// Pengingat dikirim 30, 7, dan 1 hari sebelum deadline.
 const hariPengingat = [30, 7, 1];
 
+const _awalanPayload = 'pengingat:';
+
+/// Payload notifikasi pengingat; awalannya juga menandai notifikasi milik pengingat.
+String payloadPengingat(String beasiswaId) => '$_awalanPayload$beasiswaId';
+
+bool payloadIsPengingat(String? payload) => payload?.startsWith(_awalanPayload) ?? false;
+
+/// ID beasiswa dari payload pengingat, atau null kalau bukan pengingat.
+String? beasiswaDariPayload(String? payload) {
+  if (!payloadIsPengingat(payload)) return null;
+  final id = payload!.substring(_awalanPayload.length);
+  return id.isEmpty ? null : id;
+}
+
 /// Hash FNV-1a 32-bit: stabil antar sesi (berbeda dengan `String.hashCode`).
 int _fnv1a(String s) {
   var h = 0x811c9dc5;

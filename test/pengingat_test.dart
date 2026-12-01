@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:studiluar/core/notifikasi/jadwal_pengingat.dart';
+import 'package:studiluar/core/router/redirect.dart';
+import 'package:studiluar/core/router/routes.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('id_ID'));
@@ -46,5 +48,21 @@ void main() {
     expect(idPengingat('jp-s2-pemerintah', 0), a.first);
     expect(a.every((id) => id >= 0 && id < 0x7FFFFFFF), isTrue);
     expect(idPengingat('kr-s1-pemerintah', 0), isNot(a.first));
+  });
+
+  test('payload pengingat membawa ID beasiswa untuk dibuka saat diketuk', () {
+    expect(beasiswaDariPayload(payloadPengingat('aBc123')), 'aBc123');
+    expect(payloadIsPengingat(payloadPengingat('x')), isTrue);
+    expect(beasiswaDariPayload(null), isNull);
+    expect(beasiswaDariPayload('info:JP'), isNull);
+    expect(beasiswaDariPayload('pengingat:'), isNull);
+  });
+
+  test('detail dari notifikasi baru dibuka setelah layar pembuka dan masuk', () {
+    for (final r in [Routes.splash, Routes.onboarding, Routes.login, Routes.verifikasiEmail]) {
+      expect(siapBukaDariNotifikasi(r), isFalse, reason: r);
+    }
+    expect(siapBukaDariNotifikasi(Routes.negara), isTrue);
+    expect(siapBukaDariNotifikasi(Routes.detailBeasiswa('b1')), isTrue);
   });
 }
