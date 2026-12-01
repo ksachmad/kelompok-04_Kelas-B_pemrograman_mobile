@@ -15,6 +15,7 @@ import '../../widgets/app_chip.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/initials_avatar.dart';
 import '../../widgets/list_row.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/tab_header.dart';
@@ -104,7 +105,11 @@ class _DaftarPopuler extends StatelessWidget {
         ),
       );
     }
-    return ListCard(children: [for (final n in negara) NegaraRow(n)]);
+    return ListCard(
+      children: [
+        for (final (i, n) in negara.indexed) MunculBertahap(urutan: i, child: NegaraRow(n)),
+      ],
+    );
   }
 }
 

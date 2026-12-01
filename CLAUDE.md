@@ -105,6 +105,8 @@ Figma: https://www.figma.com/design/2wUAdTHa9Haz9dNZk5Fvc4 (halaman Hi-Fi). Gaya
 - Chip benua "Amerika" menggabungkan North America dan South America dari Countries GraphQL.
 - Tamu: Beranda tanpa sapaan nama, Profil berisi ajakan login/daftar.
 - Layar verifikasi email, serta keadaan loading/kosong/error, dibuat dari token dan komponen yang sama.
+- Gambar: bendera di kotak negara (`KodeBox`), logo kampus dengan cadangan inisial, foto ibu kota 16:9 di atas kartu Detail negara dengan lapisan gelap netral (bukan gradient Rute).
+- Motion (`lib/widgets/motion.dart`): 8 item pertama daftar muncul bertahap (fade + naik 12 dp, jeda 40 ms), bendera Hero dari baris negara ke Detail negara, angka progres Incaran naik bertahap. Semua menghormati `MediaQuery.disableAnimations`.
 
 **Warna**
 

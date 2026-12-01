@@ -22,6 +22,7 @@ class NegaraRow extends StatelessWidget {
       leading: negara.kode,
       leadingGambar: Gambar.bendera(negara.kode),
       leadingPenuh: true,
+      leadingHeroTag: Gambar.heroBendera(negara.kode),
       title: negara.nama,
       subtitle: label.isEmpty ? null : label,
       subtitleWidget: label.isEmpty

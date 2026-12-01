@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
+import 'motion.dart';
 
 /// Versi lazy dari `ListCard` untuk daftar panjang (ribuan kampus) di dalam CustomScrollView.
 /// Tiap baris punya Material sendiri supaya efek sentuh tetap terlihat.
@@ -38,7 +39,8 @@ class SliverListCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!first) Divider(indent: dividerIndent, endIndent: 16),
-                itemBuilder(context, i),
+                // Hanya isi baris yang dianimasikan; latar kartu tetap utuh.
+                MunculBertahap(urutan: i, child: itemBuilder(context, i)),
               ],
             ),
           ),

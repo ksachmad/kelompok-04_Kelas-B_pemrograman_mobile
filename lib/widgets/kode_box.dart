@@ -10,9 +10,20 @@ import '../core/theme/app_text.dart';
 /// logo kampus (di atas latar putih). Teks tetap jadi cadangan saat gambar dimuat,
 /// offline, atau tidak ada.
 class KodeBox extends StatelessWidget {
-  const KodeBox(this.text, {super.key, this.size = 40, this.gambar, this.penuh = false});
+  const KodeBox(
+    this.text, {
+    super.key,
+    this.size = 40,
+    this.gambar,
+    this.penuh = false,
+    this.heroTag,
+  });
 
   final String text;
+
+  /// Kalau diisi, kotak "terbang" ke kotak dengan tag sama di layar berikutnya
+  /// (bendera dari baris negara ke Detail negara).
+  final Object? heroTag;
 
   /// 40 di baris daftar, 56 di kartu detail negara.
   final double size;
@@ -21,6 +32,12 @@ class KodeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kotak = _kotak(context);
+    final tag = heroTag;
+    return tag == null ? kotak : Hero(tag: tag, child: kotak);
+  }
+
+  Widget _kotak(BuildContext context) {
     final besar = size >= 56;
     final radius = BorderRadius.circular(besar ? 16 : 12);
     final cadangan = Container(
@@ -42,7 +59,9 @@ class KodeBox extends StatelessWidget {
         imageUrl: url,
         width: size,
         height: size,
-        memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+        // Ukuran decode sama untuk semua kotak (pakai yang terbesar, 56 dp), supaya bendera
+        // di baris dan di Detail negara berbagi cache memori: transisi Hero tidak berkedip.
+        memCacheWidth: (56 * MediaQuery.devicePixelRatioOf(context)).round(),
         fadeInDuration: const Duration(milliseconds: 150),
         placeholder: (_, _) => cadangan,
         errorWidget: (_, _, _) => cadangan,
