@@ -35,6 +35,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Lint AGP memanggil API Java 21 (List.removeLast) dan crash di JDK 17 saat build release.
+    // Analisis Dart tetap lewat `flutter analyze`.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
