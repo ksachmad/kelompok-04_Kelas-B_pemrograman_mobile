@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/gambar.dart';
 import '../../../core/extensions/string_ext.dart';
 import '../../../core/router/routes.dart';
 import '../../../data/models/kampus.dart';
@@ -19,6 +20,7 @@ class KampusRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListRow(
       leading: kampus.nama.initials,
+      leadingGambar: Gambar.logoKampus(kampus.id),
       title: kampus.nama,
       subtitle: subtitle ?? kampus.domain,
       onTap: () => context.push(Routes.detailKampus(kampus.kodeNegara, kampus.id)),

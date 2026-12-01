@@ -7,7 +7,10 @@ import '../../core/di/locator.dart';
 import '../../core/extensions/context_ext.dart';
 import '../../core/router/routes.dart';
 import '../../core/state/ui_state.dart';
+import '../../core/extensions/string_ext.dart';
+import '../../core/utils/gambar.dart';
 import '../../core/utils/pesan_error.dart';
+import '../../widgets/kode_box.dart';
 import '../../data/models/incaran.dart';
 import '../../widgets/status_badge.dart';
 import '../incaran/incaran_provider.dart';
@@ -85,6 +88,8 @@ class _Isi extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              KodeBox(kampus.nama.initials, size: 56, gambar: Gambar.logoKampus(kampus.id)),
+              const SizedBox(height: 14),
               Text(kampus.nama, style: AppText.h1),
               const SizedBox(height: 10),
               Text([kampus.provinsi, namaNegara].whereType<String>().join(', '), style: muted),

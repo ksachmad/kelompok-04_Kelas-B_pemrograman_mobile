@@ -24,7 +24,7 @@ Projek akhir mata kuliah Pemrograman Mobile, Kelompok 04 Kelas B.
 | State management | Provider + ChangeNotifier. RxDart (`debounceTime` + `switchMap`) untuk pencarian |
 | Advance Dart | `compute()` untuk parsing dataset kampus, sealed class `AuthState` dan `UiState<T>`, `FirestoreRepository<T>` generik, Stream Firestore, extension method |
 | Push notification | Topic FCM per negara + notifikasi lokal terjadwal (`flutter_local_notifications`) |
-| API open source | Countries GraphQL, dataset kampus Hipo, Frankfurter (kurs) |
+| API open source | Countries GraphQL, dataset kampus Hipo, Frankfurter (kurs), flagcdn (bendera), Wikipedia (foto ibu kota) |
 | Authentication & authorization | Firebase Auth + role di `users/{uid}` + redirect `go_router` + Security Rules |
 | Materi tambahan | SQLite (`sqflite`), dependency injection (`get_it`), unit test dan widget test |
 

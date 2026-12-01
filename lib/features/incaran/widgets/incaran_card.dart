@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/gambar.dart';
 import '../../../core/extensions/string_ext.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -32,7 +33,7 @@ class IncaranCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  KodeBox(i.nama.initials, size: 42),
+                  KodeBox(i.nama.initials, size: 42, gambar: Gambar.logoKampus(i.kampusId)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

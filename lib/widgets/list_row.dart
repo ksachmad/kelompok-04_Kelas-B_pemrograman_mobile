@@ -12,13 +12,19 @@ class ListRow extends StatelessWidget {
     super.key,
     required this.leading,
     required this.title,
+    this.leadingGambar,
+    this.leadingPenuh = false,
     this.subtitle,
     this.subtitleWidget,
     this.onTap,
   });
 
-  /// Teks pendek di kotak kiri, misalnya "JP" atau "KU".
+  /// Teks pendek di kotak kiri, misalnya "JP" atau "KU". Jadi cadangan [leadingGambar].
   final String leading;
+
+  /// Bendera ([leadingPenuh] true) atau logo kampus, lihat [KodeBox].
+  final String? leadingGambar;
+  final bool leadingPenuh;
   final String title;
   final String? subtitle;
 
@@ -34,7 +40,7 @@ class ListRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            KodeBox(leading),
+            KodeBox(leading, gambar: leadingGambar, penuh: leadingPenuh),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
