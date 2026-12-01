@@ -9,6 +9,7 @@
     "test": "firebase emulators:exec --only firestore --project studiluar-rules-test \"node --test test/\"",
     "seed": "node scripts/seed.mjs",
     "make-admin": "node scripts/seed.mjs --admin",
+    "kirim-info": "node scripts/kirim-info.mjs",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes"
   },
   "devDependencies": {
