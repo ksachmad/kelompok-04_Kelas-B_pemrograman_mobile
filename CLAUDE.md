@@ -53,7 +53,6 @@ Folder `firebase/` punya `firebase.json` sendiri. File `firebase.json` di root d
 | Bendera | `https://flagcdn.com/w160/{kode}.png` | Tanpa key. Dipakai di `KodeBox`, cadangan kode negara |
 | Logo kampus | `https://www.google.com/s2/favicons?domain={domain}&sz=128` | 404 kalau tidak ada, lalu kembali ke inisial |
 | Foto ibu kota | Wikipedia REST `en.wikipedia.org/api/rest_v1/page/summary/{kota}` | Tanpa key, foto CC: tampilkan "Foto: Wikipedia". Header Detail negara |
-
 | Info kampus | Wikipedia (`generator=search`) + Wikidata SPARQL (P856 situs, P571 didirikan, P2196 mahasiswa, P31 jenis, P463 anggota, P355/P527 fakultas, P625 koordinat, P18 foto) | Hanya dipakai kalau situs resmi di Wikidata cocok dengan domain kampus. Tidak cocok = bagian disembunyikan |
 
 Semua gambar lewat `cached_network_image` dan selalu punya cadangan (kode, inisial, atau tanpa foto) kalau offline.
