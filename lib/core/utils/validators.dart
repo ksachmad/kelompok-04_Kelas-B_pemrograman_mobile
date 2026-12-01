@@ -29,6 +29,22 @@ abstract final class Validators {
   static Validator samaDengan(String Function() password) =>
       (v) => v != password() ? 'Password tidak sama' : null;
 
+  /// Email valid dan berbeda dari [sekarang] (tanpa beda huruf besar/kecil).
+  static Validator emailBaru(String sekarang) => (v) {
+    final format = email(v);
+    if (format != null) return format;
+    return v!.trim().toLowerCase() == sekarang.toLowerCase()
+        ? 'Email baru sama dengan email sekarang'
+        : null;
+  };
+
+  /// Password baru minimal 6 karakter dan berbeda dari password [lama].
+  static Validator passwordPengganti(String Function() lama) => (v) {
+    final dasar = passwordBaru(v);
+    if (dasar != null) return dasar;
+    return v == lama() ? 'Password baru harus berbeda dari password sekarang' : null;
+  };
+
   /// Panjang teks wajib [min]–[max] karakter (setelah trim).
   static Validator panjang(String label, {required int min, required int max}) => (v) {
     final t = v?.trim() ?? '';

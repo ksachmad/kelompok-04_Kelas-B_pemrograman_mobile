@@ -55,6 +55,12 @@ void main() {
       expect(resolveRedirect(s, '${Routes.admin}/tambah'), isNull);
     });
 
+    test('layar ubah email dan password hanya untuk akun yang login', () {
+      expect(resolveRedirect(const AuthGuest(), Routes.akun), Routes.negara);
+      expect(resolveRedirect(const AuthSignedOut(), Routes.akun), Routes.login);
+      expect(resolveRedirect(const AuthSignedIn(_pelajar), Routes.akun), isNull);
+    });
+
     test('path yang hanya berawalan /admin tidak dianggap route admin', () {
       expect(resolveRedirect(const AuthGuest(), '/administrasi'), isNull);
     });
@@ -127,6 +133,20 @@ void main() {
       final v = Validators.samaDengan(() => 'rahasia');
       expect(v('rahasia'), isNull);
       expect(v('lain'), isNotNull);
+    });
+
+    test('email baru harus valid dan beda dari email sekarang', () {
+      final v = Validators.emailBaru('irgi@demo.id');
+      expect(v('irgi@'), 'Format email tidak valid');
+      expect(v(' IRGI@demo.id '), contains('sama dengan email sekarang'));
+      expect(v('irgi.baru@demo.id'), isNull);
+    });
+
+    test('password pengganti minimal 6 karakter dan beda dari password lama', () {
+      final v = Validators.passwordPengganti(() => 'rahasia');
+      expect(v('12345'), contains('minimal 6'));
+      expect(v('rahasia'), contains('berbeda'));
+      expect(v('rahasia2'), isNull);
     });
   });
 
