@@ -13,6 +13,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_chip.dart';
 import '../../widgets/auth_cta.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/hero_card.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/tab_header.dart';
@@ -116,9 +117,12 @@ class IncaranScreen extends StatelessWidget {
                   : SliverList.separated(
                       itemCount: list.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 14),
-                      itemBuilder: (context, i) => IncaranCard(
-                        list[i],
-                        onTap: () => showIncaranSheet(context, list[i].kampusId),
+                      itemBuilder: (context, i) => MunculBertahap(
+                        urutan: i,
+                        child: IncaranCard(
+                          list[i],
+                          onTap: () => showIncaranSheet(context, list[i].kampusId),
+                        ),
                       ),
                     ),
             ),
@@ -147,9 +151,12 @@ class _HeroProgres extends StatelessWidget {
             style: AppText.label.copyWith(color: putih.withValues(alpha: 0.85)),
           ),
           const SizedBox(height: 12),
-          Text(
-            '${p.jumlahSudahDaftar} dari ${p.semua.length} sudah daftar',
-            style: AppText.h2.copyWith(color: putih),
+          AngkaBerjalan(
+            p.jumlahSudahDaftar,
+            builder: (n) => Text(
+              '$n dari ${p.semua.length} sudah daftar',
+              style: AppText.h2.copyWith(color: putih),
+            ),
           ),
           const SizedBox(height: 12),
           Wrap(

@@ -8,6 +8,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/app_chip.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/tab_header.dart';
@@ -134,7 +135,7 @@ class _BeasiswaScreenState extends State<BeasiswaScreen> {
             UiSuccess() => SliverList.separated(
               itemCount: list.length,
               separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (context, i) => _Kartu(list[i]),
+              itemBuilder: (context, i) => MunculBertahap(urutan: i, child: _Kartu(list[i])),
             ),
           },
         ),

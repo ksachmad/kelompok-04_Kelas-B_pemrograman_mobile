@@ -148,7 +148,13 @@ class _KartuInfo extends StatelessWidget {
       children: [
         Row(
           children: [
-            KodeBox(negara.kode, size: 56, gambar: Gambar.bendera(negara.kode), penuh: true),
+            KodeBox(
+              negara.kode,
+              size: 56,
+              gambar: Gambar.bendera(negara.kode),
+              penuh: true,
+              heroTag: Gambar.heroBendera(negara.kode),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
