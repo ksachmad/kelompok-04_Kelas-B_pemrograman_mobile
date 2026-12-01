@@ -14,6 +14,9 @@ abstract final class Routes {
 
   static const beasiswa = '/beasiswa';
 
+  /// Tab Beasiswa dengan filter negara terpilih, misalnya dari notifikasi topic negara.
+  static String beasiswaNegara(String kode) => '$beasiswa?negara=$kode';
+
   /// Di luar shell supaya tombol "Ikuti beasiswa" di bawah tidak tertutup bottom nav.
   static String detailBeasiswa(String id) => '/detail-beasiswa/$id';
 
@@ -26,4 +29,12 @@ abstract final class Routes {
   static const admin = '/admin';
   static const adminTambah = '/admin/tambah';
   static String adminEdit(String id) => '/admin/edit/$id';
+
+  /// Route di luar bottom nav dibuka dengan push supaya tombol kembali ke layar sebelumnya;
+  /// route di dalam tab dibuka dengan go supaya tab-nya ikut berpindah.
+  static bool diLuarShell(String lokasi) =>
+      lokasi.startsWith('/detail-beasiswa/') ||
+      lokasi == akun ||
+      lokasi == admin ||
+      lokasi.startsWith('$admin/');
 }

@@ -7,21 +7,25 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../data/models/ikuti.dart';
 import '../theme/app_colors.dart';
 import 'jadwal_pengingat.dart';
+import 'tujuan_notifikasi.dart';
 
 /// Notifikasi lokal: pengingat deadline terjadwal, tes notifikasi, dan tampilan
 /// pesan FCM saat aplikasi terbuka.
 class NotifikasiService {
   final _plugin = FlutterLocalNotificationsPlugin();
 
-  /// Beasiswa dari notifikasi pengingat yang diketuk, menunggu dibuka oleh aplikasi.
-  final tujuanBeasiswa = ValueNotifier<String?>(null);
+  /// Lokasi route dari notifikasi yang diketuk (pengingat lokal atau FCM), menunggu dibuka
+  /// oleh aplikasi setelah layar pembuka selesai.
+  final tujuan = ValueNotifier<String?>(null);
 
   static const _ikon = 'ic_notifikasi';
 
   static const _kanalPengingat = AndroidNotificationDetails(
     'pengingat_beasiswa',
     'Pengingat beasiswa',
-    channelDescription: 'Pengingat 30, 7, dan 1 hari sebelum deadline beasiswa yang kamu ikuti.',
+    channelDescription:
+        'Pengingat 30, 7, dan 1 hari sebelum deadline beasiswa yang kamu ikuti, '
+        'serta di hari terakhir.',
     importance: Importance.high,
     priority: Priority.high,
     icon: _ikon,
@@ -72,8 +76,8 @@ class NotifikasiService {
   }
 
   void _tandaiTujuan(String? payload) {
-    final id = beasiswaDariPayload(payload);
-    if (id != null) tujuanBeasiswa.value = id;
+    final lokasi = lokasiDariPayload(payload);
+    if (lokasi != null) tujuan.value = lokasi;
   }
 
   Future<bool> get diizinkan async => await _android?.areNotificationsEnabled() ?? false;
@@ -135,11 +139,13 @@ class NotifikasiService {
     );
   }
 
-  /// Menampilkan pesan FCM saat aplikasi sedang terbuka.
-  Future<void> tampilkanInfo({required int id, String? judul, String? isi}) => _plugin.show(
-    id: id,
-    title: judul,
-    body: isi,
-    notificationDetails: const NotificationDetails(android: kanalInfo),
-  );
+  /// Menampilkan pesan FCM saat aplikasi sedang terbuka. [lokasi] dibuka saat diketuk.
+  Future<void> tampilkanInfo({required int id, String? judul, String? isi, String? lokasi}) =>
+      _plugin.show(
+        id: id,
+        title: judul,
+        body: isi,
+        notificationDetails: const NotificationDetails(android: kanalInfo),
+        payload: lokasi == null ? null : payloadBuka(lokasi),
+      );
 }

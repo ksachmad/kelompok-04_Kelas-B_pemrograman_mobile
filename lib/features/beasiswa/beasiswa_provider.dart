@@ -85,6 +85,13 @@ class BeasiswaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Dari notifikasi topic negara: tampilkan semua beasiswa negara itu, apa pun jenjangnya.
+  void tampilkanNegara(String kode) {
+    _negara = kode;
+    _jenjang = null;
+    notifyListeners();
+  }
+
   void pilihJenjang(String? jenjang) {
     _jenjang = jenjang;
     notifyListeners();

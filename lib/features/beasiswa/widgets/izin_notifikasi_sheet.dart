@@ -28,7 +28,7 @@ Future<bool> showIzinNotifikasiSheet(BuildContext context) async {
           const SizedBox(height: 8),
           Text(
             'Kami hanya mengirim notifikasi untuk beasiswa yang kamu ikuti, '
-            'yaitu 30, 7, dan 1 hari sebelum ditutup.',
+            'yaitu 30, 7, dan 1 hari sebelum ditutup, serta di hari terakhir.',
             style: AppText.body.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: 20),

@@ -93,7 +93,8 @@ Format: `negara_<KODE>`, misalnya `negara_JP`.
 
 - Subscribe saat pelajar menyimpan kampus pertama dari negara itu.
 - Unsubscribe saat kampus terakhir dari negara itu dihapus dari incaran.
-- Broadcast dikirim admin dari Firebase Console → Messaging → target **Topic** → `negara_JP`.
+- Broadcast dikirim admin dari Firebase Console → Messaging → target **Topic** → `negara_JP`, atau dari terminal dengan `npm run kirim-info` (lihat di bawah).
+- Saat diketuk, aplikasi membuka tab Beasiswa dengan filter negara dari topic. Kalau pesan membawa custom data `beasiswaId` (Console: *Additional options → Custom data*), yang terbuka adalah detail beasiswa itu.
 
 ## Menjalankan
 
@@ -114,6 +115,9 @@ npm run seed
 
 # Angkat admin (register dulu akunnya lewat aplikasi dan klik link verifikasi emailnya)
 npm run make-admin -- admin@email.com
+
+# Kirim info beasiswa ke topic negara (beasiswaId opsional, harus milik negara yang sama)
+npm run kirim-info -- JP "Beasiswa baru di Jepang" "Cek persyaratannya sekarang" jp-s3-riset
 ```
 
 Di PowerShell (Windows), set path kunci dengan `$env:`, dan beri spasi setelah `--`:

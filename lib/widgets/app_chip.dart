@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
@@ -42,7 +43,9 @@ class AppChip extends StatelessWidget {
 }
 
 /// Deretan chip yang bisa digeser horizontal, rata dengan padding halaman.
-class ChipBar<T> extends StatelessWidget {
+/// Chip terpilih otomatis digeser ke tengah kalau berada di luar layar, misalnya
+/// saat filter dipasang dari notifikasi.
+class ChipBar<T> extends StatefulWidget {
   const ChipBar({
     super.key,
     required this.options,
@@ -61,18 +64,75 @@ class ChipBar<T> extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
+  State<ChipBar<T>> createState() => _ChipBarState<T>();
+}
+
+class _ChipBarState<T> extends State<ChipBar<T>> {
+  final _scroll = ScrollController();
+  final _kunciTerpilih = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _tampilkanTerpilih(animasi: false);
+  }
+
+  @override
+  void didUpdateWidget(ChipBar<T> old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) _tampilkanTerpilih();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Hanya menggeser deretan chip; `Scrollable.ensureVisible` ikut menggulir halaman.
+  void _tampilkanTerpilih({bool animasi = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final chip = _kunciTerpilih.currentContext?.findRenderObject();
+      if (!mounted || chip == null || !_scroll.hasClients) return;
+      final pos = _scroll.position;
+      final tujuan = RenderAbstractViewport.of(chip)
+          .getOffsetToReveal(chip, 0.5)
+          .offset
+          .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+      if (animasi) {
+        _scroll.animateTo(
+          tujuan,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scroll.jumpTo(tujuan);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final w = widget;
+    // Row (bukan ListView) supaya semua chip ter-build dan chip terpilih bisa dicari posisinya.
     return SizedBox(
       height: 36,
-      child: ListView.separated(
+      child: SingleChildScrollView(
+        controller: _scroll,
         scrollDirection: Axis.horizontal,
-        padding: padding,
-        itemCount: options.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) => AppChip(
-          label: labelOf(options[i]),
-          selected: options[i] == selected,
-          onTap: () => onSelected(options[i]),
+        padding: w.padding,
+        child: Row(
+          children: [
+            for (final (i, o) in w.options.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              AppChip(
+                key: o == w.selected ? _kunciTerpilih : null,
+                label: w.labelOf(o),
+                selected: o == w.selected,
+                onTap: () => w.onSelected(o),
+              ),
+            ],
+          ],
         ),
       ),
     );

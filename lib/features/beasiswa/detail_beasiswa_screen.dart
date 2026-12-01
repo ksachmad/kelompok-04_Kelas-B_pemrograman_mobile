@@ -128,7 +128,7 @@ class _Isi extends StatelessWidget {
         if (!b.ditutup)
           const InfoBanner(
             icon: AppIcons.bell,
-            message: 'Pengingat otomatis 30, 7, dan 1 hari sebelum deadline, pukul 08.00.',
+            message: 'Pengingat otomatis 30, 7, dan 1 hari sebelum deadline, serta di hari terakhir, pukul 08.00.',
           ),
       ],
     );

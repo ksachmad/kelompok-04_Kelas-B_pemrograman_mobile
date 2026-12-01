@@ -9,9 +9,9 @@ Projek akhir mata kuliah Pemrograman Mobile, Kelompok 04 Kelas B.
 - **Jelajah negara**: daftar negara per benua (Countries GraphQL), detail negara dengan ibu kota, bahasa, mata uang, dan kurs ke rupiah.
 - **Kampus**: lebih dari 10.000 kampus dari dataset Hipo. Dataset diunduh sekali, di-parse di isolate, lalu disimpan ke SQLite. Pencarian memakai debounce.
 - **Beasiswa**: daftar dan detail beasiswa dengan filter negara dan jenjang (S1/S2/S3). Badge deadline berubah warna saat sisa waktunya 30 hari atau kurang.
-- **Ikuti beasiswa**: pengingat lokal H-30, H-7, dan H-1 pukul 08.00. Izin notifikasi baru diminta saat pertama kali mengikuti beasiswa.
+- **Ikuti beasiswa**: pengingat lokal H-30, H-7, H-1, dan hari-H pukul 08.00. Izin notifikasi baru diminta saat pertama kali mengikuti beasiswa. Mengetuk pengingat membuka detail beasiswanya.
 - **Kampus incaran**: simpan kampus, ubah status (Riset → Siapkan berkas → Sudah daftar → Diterima/Ditolak), dan checklist dokumen.
-- **Notifikasi per negara**: aplikasi otomatis subscribe ke topic FCM `negara_<KODE>` untuk setiap negara yang punya kampus incaran.
+- **Notifikasi per negara**: aplikasi otomatis subscribe ke topic FCM `negara_<KODE>` untuk setiap negara yang punya kampus incaran. Admin mengirim info dari Firebase Console atau `npm run kirim-info`. Saat diketuk, aplikasi membuka beasiswa yang dimaksud atau daftar beasiswa negara itu.
 - **Panel admin**: tambah, edit, dan hapus beasiswa, serta melihat jumlah pengikut.
 - **Akun**: register dengan verifikasi email, login, mode tamu, dan peran pelajar/admin.
 - **Pembuka**: animasi splash dan onboarding 3 slide yang tampil sekali per instalasi.

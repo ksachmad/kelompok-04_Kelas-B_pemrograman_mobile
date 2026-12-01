@@ -84,9 +84,9 @@ ID dokumen kampus incaran = `domains[0]` dari dataset (misalnya `kyoto-u.ac.jp`)
 
 ## Notifikasi
 
-- **Pengingat lokal** (`flutter_local_notifications` + `timezone`): saat pelajar mengikuti beasiswa, jadwalkan notifikasi H-30, H-7, H-1 pukul 08.00. Batalkan saat berhenti mengikuti. Tidak perlu exact alarm.
+- **Pengingat lokal** (`flutter_local_notifications` + `timezone`): saat pelajar mengikuti beasiswa, jadwalkan notifikasi H-30, H-7, H-1, dan hari-H pukul 08.00 (hari-H dilewati kalau deadline sebelum 08.00). Batalkan saat berhenti mengikuti. Tidak perlu exact alarm. Mengetuk pengingat membuka detail beasiswa.
 - **Permission priming:** jangan minta izin notifikasi saat aplikasi pertama dibuka. Minta saat pertama kali menekan "Ikuti beasiswa": tampilkan bottom sheet penjelasan dulu, panggil dialog sistem (`POST_NOTIFICATIONS`) hanya kalau pengguna menekan "Izinkan notifikasi".
-- **FCM topic** `negara_<KODE>` (misalnya `negara_JP`): subscribe saat menyimpan kampus pertama dari negara itu, unsubscribe saat kampus terakhir dari negara itu dihapus. Broadcast dikirim dari Firebase Console (tidak pakai Cloud Functions).
+- **FCM topic** `negara_<KODE>` (misalnya `negara_JP`): subscribe saat menyimpan kampus pertama dari negara itu, unsubscribe saat kampus terakhir dari negara itu dihapus. Broadcast dikirim dari Firebase Console atau `npm run kirim-info` di `firebase/` (tidak pakai Cloud Functions). Diketuk → detail beasiswa kalau ada custom data `beasiswaId`, selain itu tab Beasiswa difilter negara dari topic.
 - Tombol "Tes notifikasi (10 detik)" di Profil untuk demo.
 
 ## Desain (hi-fi)

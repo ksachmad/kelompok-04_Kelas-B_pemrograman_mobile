@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studiluar/data/models/beasiswa.dart';
 import 'package:studiluar/features/beasiswa/widgets/beasiswa_card.dart';
 import 'package:studiluar/widgets/app_badge.dart';
+import 'package:studiluar/widgets/app_chip.dart';
 import 'package:studiluar/widgets/deadline_badge.dart';
 
 import 'harness.dart';
@@ -59,6 +60,29 @@ void main() {
     testWidgets('mode singkat tanpa kata "lagi"', (t) async {
       await t.pasang(DeadlineBadge(deadline: _hariLagi(137), singkat: true));
       expect(find.text('137 hari'), findsOneWidget);
+    });
+  });
+
+  group('ChipBar', () {
+    final negara = ['Semua', 'Afganistan', 'Australia', 'Belanda', 'Inggris', 'Jepang', 'Korea'];
+
+    Widget bar(String terpilih) =>
+        ChipBar<String>(options: negara, selected: terpilih, labelOf: (n) => n, onSelected: (_) {});
+
+    double geser(WidgetTester t) =>
+        t.widget<SingleChildScrollView>(find.byType(SingleChildScrollView)).controller!.offset;
+
+    testWidgets('chip terpilih di luar layar digeser masuk', (t) async {
+      await t.pasang(bar('Semua'));
+      await t.pump();
+      expect(geser(t), 0);
+
+      // Seperti filter yang dipasang dari notifikasi.
+      await t.pasang(bar('Korea'));
+      await t.pumpAndSettle();
+      expect(geser(t), greaterThan(0));
+      final chip = t.getRect(find.widgetWithText(AppChip, 'Korea'));
+      expect(chip.right, lessThanOrEqualTo(360));
     });
   });
 
