@@ -17,8 +17,8 @@ class JadwalPengingat {
   final String isi;
 }
 
-/// Pengingat dikirim 30, 7, dan 1 hari sebelum deadline.
-const hariPengingat = [30, 7, 1];
+/// Pengingat dikirim 30, 7, dan 1 hari sebelum deadline, lalu pagi di hari terakhir.
+const hariPengingat = [30, 7, 1, 0];
 
 const _awalanPayload = 'pengingat:';
 
@@ -57,17 +57,23 @@ List<JadwalPengingat> hitungJadwal({
   final hasil = <JadwalPengingat>[];
   for (final (i, h) in hariPengingat.indexed) {
     final hari = DateTime(deadline.year, deadline.month, deadline.day - h, 8);
-    if (!hari.isAfter(sekarang)) continue;
-    hasil.add(
-      JadwalPengingat(
-        id: idPengingat(beasiswaId, i),
-        waktu: hari,
-        judul: h == 1 ? 'Besok deadline beasiswa' : 'Deadline beasiswa $h hari lagi',
-        isi: h == 1
-            ? '$nama ditutup besok, ${deadline.tanggal}. Pastikan pendaftaranmu sudah terkirim.'
-            : '$nama ditutup ${deadline.tanggal}. Cek lagi kelengkapan berkasmu.',
+    // Lewati yang sudah lewat, dan pengingat hari-H kalau deadline-nya sebelum pukul 08.00.
+    if (!hari.isAfter(sekarang) || !hari.isBefore(deadline)) continue;
+    final (judul, isi) = switch (h) {
+      0 => (
+        'Hari terakhir daftar beasiswa',
+        '$nama ditutup hari ini. Kirim pendaftaranmu sekarang.',
       ),
-    );
+      1 => (
+        'Besok deadline beasiswa',
+        '$nama ditutup besok, ${deadline.tanggal}. Pastikan pendaftaranmu sudah terkirim.',
+      ),
+      _ => (
+        'Deadline beasiswa $h hari lagi',
+        '$nama ditutup ${deadline.tanggal}. Cek lagi kelengkapan berkasmu.',
+      ),
+    };
+    hasil.add(JadwalPengingat(id: idPengingat(beasiswaId, i), waktu: hari, judul: judul, isi: isi));
   }
   return hasil;
 }

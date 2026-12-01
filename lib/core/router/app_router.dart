@@ -68,7 +68,12 @@ GoRouter createRouter(AuthProvider auth, OnboardingStatus onboarding, SplashGate
             ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.beasiswa, builder: (_, _) => const BeasiswaScreen())],
+            routes: [
+              GoRoute(
+                path: Routes.beasiswa,
+                builder: (_, s) => BeasiswaScreen(negara: s.uri.queryParameters['negara']),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.incaran, builder: (_, _) => const IncaranScreen())],

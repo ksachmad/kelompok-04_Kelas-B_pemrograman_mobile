@@ -25,7 +25,7 @@ class StudiLuarApp extends StatefulWidget {
 class _StudiLuarAppState extends State<StudiLuarApp> {
   late final AuthProvider _auth = AuthProvider(getIt());
   late final GoRouter _router = createRouter(_auth, getIt(), getIt());
-  final _tujuanNotifikasi = getIt<NotifikasiService>().tujuanBeasiswa;
+  final _tujuanNotifikasi = getIt<NotifikasiService>().tujuan;
 
   @override
   void initState() {
@@ -34,15 +34,21 @@ class _StudiLuarAppState extends State<StudiLuarApp> {
     _router.routerDelegate.addListener(_bukaTujuanNotifikasi);
   }
 
-  /// Membuka detail beasiswa dari notifikasi pengingat yang diketuk. Kalau aplikasi baru
+  /// Membuka layar dari notifikasi yang diketuk (pengingat atau FCM). Kalau aplikasi baru
   /// dibuka, tunggu sampai splash, onboarding, dan login selesai.
   void _bukaTujuanNotifikasi() {
-    final id = _tujuanNotifikasi.value;
+    final lokasi = _tujuanNotifikasi.value;
     final posisi = _router.routerDelegate.currentConfiguration;
-    if (id == null || posisi.isEmpty || !siapBukaDariNotifikasi(posisi.uri.path)) return;
+    if (lokasi == null || posisi.isEmpty || !siapBukaDariNotifikasi(posisi.uri.path)) return;
     _tujuanNotifikasi.value = null;
     // Jangan navigasi di tengah notifikasi router.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _router.push(Routes.detailBeasiswa(id)));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Routes.diLuarShell(lokasi)) {
+        _router.push(lokasi);
+      } else {
+        _router.go(lokasi);
+      }
+    });
   }
 
   @override

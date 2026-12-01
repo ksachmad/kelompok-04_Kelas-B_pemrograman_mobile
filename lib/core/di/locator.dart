@@ -28,7 +28,8 @@ Future<void> setupLocator() async {
 
   final notifikasi = NotifikasiService();
   final (prefs, _) = await (AppPrefs.load(), notifikasi.init()).wait;
-  final fcm = FcmService(FirebaseMessaging.instance, notifikasi, prefs)..init();
+  final fcm = FcmService(FirebaseMessaging.instance, notifikasi, prefs);
+  await fcm.init();
 
   getIt
     // Layanan perangkat

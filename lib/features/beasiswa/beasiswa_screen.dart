@@ -35,8 +35,37 @@ class _Kartu extends StatelessWidget {
 }
 
 /// Tab Beasiswa: cari, filter negara dan jenjang, lalu buka detail.
-class BeasiswaScreen extends StatelessWidget {
-  const BeasiswaScreen({super.key});
+/// [negara] dari route (`/beasiswa?negara=JP`, misalnya dari notifikasi) langsung jadi filter.
+class BeasiswaScreen extends StatefulWidget {
+  const BeasiswaScreen({super.key, this.negara});
+
+  final String? negara;
+
+  @override
+  State<BeasiswaScreen> createState() => _BeasiswaScreenState();
+}
+
+class _BeasiswaScreenState extends State<BeasiswaScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _terapkanNegara();
+  }
+
+  @override
+  void didUpdateWidget(BeasiswaScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.negara != old.negara) _terapkanNegara();
+  }
+
+  void _terapkanNegara() {
+    final kode = widget.negara;
+    if (kode == null) return;
+    // Setelah frame: provider tidak boleh memberi tahu pendengar di tengah build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<BeasiswaProvider>().tampilkanNegara(kode);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

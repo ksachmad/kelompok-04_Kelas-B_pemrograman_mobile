@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../prefs/app_prefs.dart';
 import 'notifikasi_service.dart';
+import 'tujuan_notifikasi.dart';
 
 /// Nama topic FCM untuk satu negara, misalnya `negara_JP`.
 String topikNegara(String kode) => 'negara_$kode';
@@ -22,8 +23,9 @@ class FcmService {
   Future<void> _antrian = Future.value();
 
   /// Saat aplikasi terbuka, Android tidak menampilkan notifikasi FCM sendiri,
-  /// jadi pesannya ditampilkan lewat notifikasi lokal.
-  void init() {
+  /// jadi pesannya ditampilkan lewat notifikasi lokal. Notifikasi yang diketuk
+  /// membuka beasiswa atau negara yang dibawa pesan (lihat [lokasiDariPesan]).
+  Future<void> init() async {
     FirebaseMessaging.onMessage.listen((pesan) {
       final n = pesan.notification;
       if (n == null) return;
@@ -32,9 +34,20 @@ class FcmService {
           id: (pesan.messageId ?? '${pesan.sentTime}').hashCode & 0x7FFFFFFF,
           judul: n.title,
           isi: n.body,
+          lokasi: lokasiDariPesan(pesan.data, pesan.from),
         ),
       );
     });
+    // Notifikasi sistem diketuk saat aplikasi di latar belakang.
+    FirebaseMessaging.onMessageOpenedApp.listen(_bukaTujuan);
+    // Aplikasi dibuka dari keadaan mati lewat notifikasi FCM.
+    final awal = await _messaging.getInitialMessage();
+    if (awal != null) _bukaTujuan(awal);
+  }
+
+  void _bukaTujuan(RemoteMessage pesan) {
+    final lokasi = lokasiDariPesan(pesan.data, pesan.from);
+    if (lokasi != null) _notifikasi.tujuan.value = lokasi;
   }
 
   /// Samakan langganan topic dengan negara kampus incaran. Dijalankan berurutan

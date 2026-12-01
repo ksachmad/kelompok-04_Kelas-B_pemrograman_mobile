@@ -33,7 +33,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
     _Slide(
       'Jangan lewatkan deadline beasiswa',
-      'Ikuti beasiswa, lalu kami ingatkan 30, 7, dan 1 hari sebelum ditutup.',
+      'Ikuti beasiswa, lalu kami ingatkan 30, 7, dan 1 hari sebelum ditutup, juga di hari terakhir.',
       IlustrasiPengingat(),
     ),
     _Slide(
