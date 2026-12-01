@@ -13,7 +13,6 @@ import '../jelajah_provider.dart';
 Future<Negara?> showNegaraPicker(BuildContext context) {
   return showAppSheet<Negara>(
     context,
-    isScrollControlled: true,
     builder: (_) => ChangeNotifierProvider.value(
       value: context.read<JelajahProvider>(),
       child: const _Picker(),
