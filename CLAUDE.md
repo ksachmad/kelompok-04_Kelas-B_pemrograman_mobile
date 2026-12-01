@@ -50,6 +50,11 @@ Folder `firebase/` punya `firebase.json` sendiri. File `firebase.json` di root d
 | Kampus | `https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json` | JSON 2,25 MB, 10.273 kampus. Unduh sekali, parse dengan `compute()`, simpan ke SQLite, query per `alpha_two_code` |
 | Kurs (bonus) | `https://api.frankfurter.dev/v1/latest?from=JPY&to=IDR` | Domain lama `api.frankfurter.app` redirect ke sini |
 | Beasiswa | Firestore koleksi `beasiswa` | Diisi admin. Skema di `firebase/README.md` |
+| Bendera | `https://flagcdn.com/w160/{kode}.png` | Tanpa key. Dipakai di `KodeBox`, cadangan kode negara |
+| Logo kampus | `https://www.google.com/s2/favicons?domain={domain}&sz=128` | 404 kalau tidak ada, lalu kembali ke inisial |
+| Foto ibu kota | Wikipedia REST `en.wikipedia.org/api/rest_v1/page/summary/{kota}` | Tanpa key, foto CC: tampilkan "Foto: Wikipedia". Header Detail negara |
+
+Semua gambar lewat `cached_network_image` dan selalu punya cadangan (kode, inisial, atau tanpa foto) kalau offline.
 
 **Jangan pakai:** REST Countries (v1–v4 sudah dimatikan, v5 wajib API key) dan API hosted Hipolabs `universities.hipolabs.com` (tidak bisa diakses).
 

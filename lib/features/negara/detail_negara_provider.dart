@@ -8,12 +8,13 @@ import '../../core/utils/pesan_error.dart';
 import '../../data/models/kampus.dart';
 import '../../data/models/kurs.dart';
 import '../../data/models/negara.dart';
+import '../../data/repositories/foto_kota_repository.dart';
 import '../../data/repositories/kampus_repository.dart';
 import '../../data/repositories/kurs_repository.dart';
 
 /// State Detail negara: kurs ke Rupiah dan daftar kampus yang bisa dicari.
 class DetailNegaraProvider extends ChangeNotifier {
-  DetailNegaraProvider(this.negara, this._kampusRepo, this._kursRepo) {
+  DetailNegaraProvider(this.negara, this._kampusRepo, this._kursRepo, this._fotoRepo) {
     _sub = _query.stream
         .map((q) => q.trim())
         .debounceTime(const Duration(milliseconds: 300))
@@ -24,11 +25,29 @@ class DetailNegaraProvider extends ChangeNotifier {
           notifyListeners();
         });
     muatKurs();
+    _muatFoto();
   }
 
   final Negara negara;
   final KampusRepository _kampusRepo;
   final KursRepository _kursRepo;
+  final FotoKotaRepository _fotoRepo;
+
+  /// URL foto ibu kota. Null kalau tidak ada atau gagal: kartu tampil tanpa foto.
+  UiState<String?> _foto = const UiLoading();
+  UiState<String?> get foto => _foto;
+
+  Future<void> _muatFoto() async {
+    try {
+      _foto = UiSuccess(await _fotoRepo.ibuKota(negara));
+    } catch (_) {
+      // Foto hanya hiasan; gagal dimuat tidak perlu pesan error.
+      _foto = const UiSuccess(null);
+    }
+    if (!_dibuang) notifyListeners();
+  }
+
+  bool _dibuang = false;
   final _query = BehaviorSubject<String>.seeded('');
   late final StreamSubscription<UiState<List<Kampus>>> _sub;
 
@@ -81,6 +100,7 @@ class DetailNegaraProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _dibuang = true;
     _sub.cancel();
     _query.close();
     super.dispose();

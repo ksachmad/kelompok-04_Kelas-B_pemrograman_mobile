@@ -6,6 +6,7 @@ import 'package:studiluar/core/extensions/format_ext.dart';
 import 'package:studiluar/data/models/negara.dart';
 import 'package:studiluar/data/sources/countries_api.dart';
 import 'package:studiluar/data/sources/kampus_dataset.dart';
+import 'package:studiluar/data/sources/wikipedia_api.dart';
 import 'package:studiluar/widgets/deadline_badge.dart';
 
 void main() {
@@ -133,6 +134,38 @@ void main() {
       final nanti = DateTime(now.year, now.month, now.day + 11, 23, 59);
       expect(DeadlineBadge.label(nanti), '11 hari lagi');
       expect(DeadlineBadge.label(nanti, singkat: true), '11 hari');
+    });
+  });
+
+  group('foto Wikipedia', () {
+    const thumb = 'https://upload.wikimedia.org/x/thumb/a/ab/Tokyo.jpg/330px-Tokyo.jpg';
+
+    test('thumbnail diperbesar ke 960 px supaya tajam di header', () {
+      final url = urlFotoDariRingkasan({
+        'thumbnail': {'source': thumb},
+        'originalimage': {'source': 'https://upload.wikimedia.org/x/a/ab/Tokyo.jpg', 'width': 4000},
+      });
+      expect(url, contains('/960px-Tokyo.jpg'));
+    });
+
+    test('foto asli yang kecil dipakai apa adanya', () {
+      const asli = 'https://upload.wikimedia.org/x/a/ab/Kecil.jpg';
+      final url = urlFotoDariRingkasan({
+        'thumbnail': {'source': thumb},
+        'originalimage': {'source': asli, 'width': 800},
+      });
+      expect(url, asli);
+    });
+
+    test('halaman disambiguasi dan artikel tanpa foto tidak menghasilkan URL', () {
+      expect(
+        urlFotoDariRingkasan({
+          'type': 'disambiguation',
+          'thumbnail': {'source': thumb},
+        }),
+        isNull,
+      );
+      expect(urlFotoDariRingkasan({'type': 'standard'}), isNull);
     });
   });
 }

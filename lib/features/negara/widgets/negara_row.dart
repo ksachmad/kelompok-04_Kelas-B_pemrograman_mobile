@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/gambar.dart';
 import '../../../core/router/routes.dart';
 import '../../../data/models/negara.dart';
 import '../../../widgets/list_row.dart';
@@ -19,6 +20,8 @@ class NegaraRow extends StatelessWidget {
     final label = context.select<JelajahProvider, String>((j) => j.labelJumlahKampus(negara.kode));
     return ListRow(
       leading: negara.kode,
+      leadingGambar: Gambar.bendera(negara.kode),
+      leadingPenuh: true,
       title: negara.nama,
       subtitle: label.isEmpty ? null : label,
       subtitleWidget: label.isEmpty
