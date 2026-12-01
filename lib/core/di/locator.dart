@@ -14,6 +14,8 @@ import '../../data/sources/countries_api.dart';
 import '../../data/sources/frankfurter_api.dart';
 import '../../data/sources/wikipedia_api.dart';
 import '../../data/repositories/foto_kota_repository.dart';
+import '../../data/repositories/info_kampus_repository.dart';
+import '../../data/sources/info_kampus_api.dart';
 import '../../data/sources/kampus_dataset.dart';
 import '../../features/onboarding/onboarding_status.dart';
 import '../../features/onboarding/splash_gate.dart';
@@ -50,6 +52,8 @@ Future<void> setupLocator() async {
     ..registerLazySingleton(() => FrankfurterApi(getIt()))
     ..registerLazySingleton(() => WikipediaApi(getIt()))
     ..registerLazySingleton(() => FotoKotaRepository(getIt()))
+    ..registerLazySingleton(() => InfoKampusApi(getIt()))
+    ..registerLazySingleton(() => InfoKampusRepository(getIt()))
     // Repository
     ..registerLazySingleton(() => AuthRepository(getIt(), getIt()))
     ..registerLazySingleton(() => NegaraRepository(getIt(), getIt()))

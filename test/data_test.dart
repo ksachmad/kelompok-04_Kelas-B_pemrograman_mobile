@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:studiluar/core/extensions/format_ext.dart';
 import 'package:studiluar/data/models/negara.dart';
 import 'package:studiluar/data/sources/countries_api.dart';
+import 'package:studiluar/data/sources/info_kampus_api.dart';
 import 'package:studiluar/data/sources/kampus_dataset.dart';
 import 'package:studiluar/data/sources/wikipedia_api.dart';
 import 'package:studiluar/widgets/deadline_badge.dart';
@@ -166,6 +167,48 @@ void main() {
         isNull,
       );
       expect(urlFotoDariRingkasan({'type': 'standard'}), isNull);
+    });
+  });
+
+  group('info kampus Wikidata', () {
+    test('situs resmi harus cocok dengan domain kampus, termasuk www dan subdomain', () {
+      expect(situsCocok('https://www.kyoto-u.ac.jp/en', 'kyoto-u.ac.jp'), isTrue);
+      expect(situsCocok('http://en.ox.ac.uk', 'ox.ac.uk'), isTrue);
+      expect(situsCocok('https://www.aichi-edu.ac.jp', 'aichi-u.ac.jp'), isFalse);
+      expect(situsCocok(null, 'kyoto-u.ac.jp'), isFalse);
+    });
+
+    test('jenis kampus dari label Wikidata', () {
+      expect(jenisDari('national university|research university'), 'Negeri');
+      expect(jenisDari('public university'), 'Negeri');
+      expect(jenisDari('private university|university'), 'Swasta');
+      expect(jenisDari('university'), isNull);
+    });
+
+    test('koordinat WKT dan foto Commons', () {
+      expect(parseKoordinat('Point(135.78 35.026)'), (35.026, 135.78));
+      expect(parseKoordinat(null), isNull);
+      expect(
+        fotoCommons('http://commons.wikimedia.org/wiki/Special:FilePath/Kyoto.jpg'),
+        'https://commons.wikimedia.org/wiki/Special:FilePath/Kyoto.jpg?width=960',
+      );
+      expect(fotoCommons('http://commons.wikimedia.org/wiki/Special:FilePath/Seal.svg'), isNull);
+    });
+
+    test('hanya fakultas atau sekolah, maksimal 8, urut abjad', () {
+      final f = daftarFakultas(
+        'Faculty of Law, Kyoto University|Kyoto University Hospital|School of Medicine|'
+        'Primate Research Institute',
+      );
+      expect(f, ['Faculty of Law', 'School of Medicine']);
+      expect(daftarFakultas(List.generate(12, (i) => 'Faculty $i').join('|')), hasLength(8));
+    });
+
+    test('afiliasi hanya asosiasi akademik, bukan layanan seperti ORCID', () {
+      expect(daftarAfiliasi('ORCID, Inc.|Open Education Global|RU11|Russell Group'), [
+        'RU11',
+        'Russell Group',
+      ]);
     });
   });
 }
