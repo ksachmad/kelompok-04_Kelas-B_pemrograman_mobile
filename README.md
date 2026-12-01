@@ -80,11 +80,14 @@ Pembukaan pertama butuh internet karena aplikasi mengunduh data negara dan datas
 ### 4. Build APK
 
 ```powershell
-fvm flutter build apk --debug
-# hasil: build/app/outputs/flutter-apk/app-debug.apk
+fvm flutter build apk --release
+# hasil: build/app/outputs/flutter-apk/app-release.apk (±58 MB, semua arsitektur)
+
+fvm flutter build apk --release --split-per-abi
+# tiga APK lebih kecil; HP modern biasanya pakai app-arm64-v8a-release.apk
 ```
 
-Salin APK ke HP lalu pasang, atau pakai `adb install build/app/outputs/flutter-apk/app-debug.apk`.
+Salin APK ke HP lalu pasang, atau pakai `adb install build/app/outputs/flutter-apk/app-release.apk`. APK release masih ditandatangani dengan debug key, jadi cukup untuk demo dan dibagikan, tapi tidak untuk Play Store. Build pertama memakan waktu sekitar 5–8 menit.
 
 ## Akun dan peran
 
