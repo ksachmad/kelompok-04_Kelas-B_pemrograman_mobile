@@ -26,7 +26,7 @@ Projek akhir mata kuliah Pemrograman Mobile, Kelompok 04 Kelas B.
 | Push notification | Topic FCM per negara + notifikasi lokal terjadwal (`flutter_local_notifications`) |
 | API open source | Countries GraphQL, dataset kampus Hipo, Frankfurter (kurs) |
 | Authentication & authorization | Firebase Auth + role di `users/{uid}` + redirect `go_router` + Security Rules |
-| Materi tambahan | SQLite (`sqflite`), dependency injection (`get_it`), unit test |
+| Materi tambahan | SQLite (`sqflite`), dependency injection (`get_it`), unit test dan widget test |
 
 ## Menjalankan di perangkat lain
 
@@ -113,6 +113,7 @@ lib/
   features/    satu folder per fitur: auth, onboarding, negara, kampus, beasiswa, incaran, profil, admin
   widgets/     komponen UI yang dipakai ulang
 test/          unit test (redirect, model, filter beasiswa, jadwal pengingat, topic FCM)
+  widget/      widget test (form login, Profil per peran, badge deadline, kartu beasiswa)
 firebase/      Security Rules, index, skrip seed dan make-admin, tes rules
 ```
 
@@ -122,7 +123,7 @@ Skema Firestore, aturan akses, dan cara deploy rules ada di [firebase/README.md]
 
 ```powershell
 fvm flutter analyze
-fvm flutter test                  # unit test Dart
+fvm flutter test                  # unit test dan widget test
 
 cd firebase
 npm install
