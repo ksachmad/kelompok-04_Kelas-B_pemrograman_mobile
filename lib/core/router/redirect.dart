@@ -28,7 +28,7 @@ String? resolveRedirect(
     AuthSignedOut() => diLayarAuth ? null : Routes.login,
     AuthUnverified() => location == Routes.verifikasiEmail ? null : Routes.verifikasiEmail,
     // Tamu boleh membuka login/register dari ajakan login.
-    AuthGuest() => diLayarPembuka || keAdmin ? Routes.negara : null,
+    AuthGuest() => diLayarPembuka || keAdmin || location == Routes.akun ? Routes.negara : null,
     AuthSignedIn(:final user) =>
       diLayarAuth || diLayarPembuka || (keAdmin && !user.isAdmin) ? Routes.negara : null,
   };

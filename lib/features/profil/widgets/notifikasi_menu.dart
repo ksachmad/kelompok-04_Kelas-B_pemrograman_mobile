@@ -10,10 +10,13 @@ import '../../../widgets/app_badge.dart';
 import '../../../widgets/list_row.dart';
 import '../../../widgets/menu_tile.dart';
 
-/// Kartu menu Profil: status izin pengingat dan tombol tes notifikasi.
+/// Kartu menu Profil: status izin pengingat, tombol tes notifikasi, lalu [menuLain].
 /// Status dicek ulang setiap aplikasi kembali dari latar belakang (misalnya dari Pengaturan).
 class NotifikasiMenu extends StatefulWidget {
-  const NotifikasiMenu({super.key});
+  const NotifikasiMenu({super.key, this.menuLain = const []});
+
+  /// Menu tambahan di kartu yang sama (seperti di Figma: "Ubah email dan password").
+  final List<Widget> menuLain;
 
   @override
   State<NotifikasiMenu> createState() => _NotifikasiMenuState();
@@ -79,6 +82,7 @@ class _NotifikasiMenuState extends State<NotifikasiMenu> with WidgetsBindingObse
           },
         ),
         MenuTile(icon: AppIcons.check, label: 'Tes notifikasi (10 detik)', onTap: _tes),
+        ...widget.menuLain,
       ],
     );
   }

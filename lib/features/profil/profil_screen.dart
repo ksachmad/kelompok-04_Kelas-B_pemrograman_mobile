@@ -78,7 +78,15 @@ class _ProfilPengguna extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.page, 8, AppSpacing.page, 24),
             children: [
-              const NotifikasiMenu(),
+              NotifikasiMenu(
+                menuLain: [
+                  MenuTile(
+                    icon: AppIcons.mail,
+                    label: 'Ubah email dan password',
+                    onTap: () => context.push(Routes.akun),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               if (user.isAdmin) ...[
                 ListCard(

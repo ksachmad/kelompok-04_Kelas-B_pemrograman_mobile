@@ -20,6 +20,7 @@ import '../../features/onboarding/onboarding_status.dart';
 import '../../features/onboarding/splash_gate.dart';
 import '../../features/onboarding/splash_screen.dart';
 import '../../features/profil/profil_screen.dart';
+import '../../features/profil/ubah_akun_screen.dart';
 import 'app_shell.dart';
 import 'redirect.dart';
 import 'routes.dart';
@@ -81,6 +82,7 @@ GoRouter createRouter(AuthProvider auth, OnboardingStatus onboarding, SplashGate
         path: '/detail-beasiswa/:id',
         builder: (_, s) => DetailBeasiswaScreen(id: s.pathParameters['id']!),
       ),
+      GoRoute(path: Routes.akun, builder: (_, _) => const UbahAkunScreen()),
       // Dilindungi redirect (khusus admin) dan Security Rules.
       GoRoute(
         path: Routes.admin,

@@ -20,6 +20,9 @@ abstract final class Routes {
   static const incaran = '/incaran';
   static const profil = '/profil';
 
+  /// Ubah email dan password. Khusus akun yang login.
+  static const akun = '/akun';
+
   static const admin = '/admin';
   static const adminTambah = '/admin/tambah';
   static String adminEdit(String id) => '/admin/edit/$id';
