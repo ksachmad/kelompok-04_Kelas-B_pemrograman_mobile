@@ -1,4 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studiluar/core/di/locator.dart';
+import 'package:studiluar/data/repositories/beasiswa_repository.dart';
+import 'package:studiluar/features/beasiswa/widgets/beasiswa_negara_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studiluar/data/models/beasiswa.dart';
 import 'package:studiluar/features/beasiswa/widgets/beasiswa_card.dart';
@@ -86,6 +91,60 @@ void main() {
     });
   });
 
+  group('BeasiswaNegaraCard', () {
+    late StreamController<List<Beasiswa>> aliran;
+
+    setUp(() {
+      aliran = StreamController<List<Beasiswa>>();
+      getIt.registerSingleton<BeasiswaRepository>(_FakeBeasiswaRepo(aliran.stream));
+    });
+    tearDown(() async {
+      await aliran.close();
+      await getIt.unregister<BeasiswaRepository>();
+    });
+
+    Beasiswa ke(int i) => Beasiswa(
+      id: 'b$i',
+      nama: 'Beasiswa Jepang $i',
+      kodeNegara: 'JP',
+      namaNegara: 'Jepang',
+      jenjang: 'S2',
+      deadline: _hariLagi(10 + i),
+      persyaratan: const [],
+      linkResmi: 'https://contoh.org',
+      dibuatOleh: 'admin',
+    );
+
+    Widget kartu() => const SingleChildScrollView(
+      child: BeasiswaNegaraCard(kodeNegara: 'JP', namaNegara: 'Jepang'),
+    );
+
+    testWidgets('maksimal 3 beasiswa, sisanya lewat "Lihat semua"', (t) async {
+      await t.pasang(kartu());
+      aliran.add([for (var i = 1; i <= 5; i++) ke(i)]);
+      await t.pump();
+      expect(find.text('Beasiswa di Jepang'), findsOneWidget);
+      expect(find.text('Beasiswa Jepang 3'), findsOneWidget);
+      expect(find.text('Beasiswa Jepang 4'), findsNothing);
+      expect(find.text('Lihat semua (5)'), findsOneWidget);
+    });
+
+    testWidgets('3 beasiswa atau kurang tanpa "Lihat semua"', (t) async {
+      await t.pasang(kartu());
+      aliran.add([ke(1), ke(2)]);
+      await t.pump();
+      expect(find.text('Beasiswa Jepang 2'), findsOneWidget);
+      expect(find.textContaining('Lihat semua'), findsNothing);
+    });
+
+    testWidgets('negara tanpa beasiswa buka menampilkan keadaan kosong', (t) async {
+      await t.pasang(kartu());
+      aliran.add([]);
+      await t.pump();
+      expect(find.text('Belum ada beasiswa yang dibuka untuk Jepang.'), findsOneWidget);
+    });
+  });
+
   group('BeasiswaCard', () {
     double opacity(WidgetTester t) => t
         .widget<Opacity>(
@@ -106,4 +165,17 @@ void main() {
       expect(opacity(t), 0.6);
     });
   });
+}
+
+/// Repository tanpa Firestore: daftar beasiswa per negara dari stream yang diatur tes.
+class _FakeBeasiswaRepo implements BeasiswaRepository {
+  _FakeBeasiswaRepo(this._aliran);
+
+  final Stream<List<Beasiswa>> _aliran;
+
+  @override
+  Stream<List<Beasiswa>> watchByNegara(String kodeNegara) => _aliran;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

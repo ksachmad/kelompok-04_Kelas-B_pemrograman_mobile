@@ -13,51 +13,61 @@ import '../../../widgets/cached_stream_builder.dart';
 import '../../../widgets/deadline_badge.dart';
 import '../../../widgets/skeleton.dart';
 
-/// Kartu "Beasiswa di {negara}" berisi beasiswa yang masih buka.
+/// Kartu "Beasiswa di {negara}" berisi beasiswa yang masih buka, deadline terdekat dulu.
+/// Dipakai di Detail negara dan Detail kampus. Kalau lebih dari [maks], sisanya lewat
+/// "Lihat semua" yang membuka tab Beasiswa dengan filter negara ini.
 class BeasiswaNegaraCard extends StatelessWidget {
-  const BeasiswaNegaraCard({super.key, required this.kodeNegara, required this.namaNegara});
+  const BeasiswaNegaraCard({
+    super.key,
+    required this.kodeNegara,
+    required this.namaNegara,
+    this.maks = 3,
+  });
 
   final String kodeNegara;
   final String namaNegara;
+  final int maks;
 
   @override
   Widget build(BuildContext context) {
     final muted = AppText.caption.copyWith(color: AppColors.inkMuted);
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Beasiswa di $namaNegara', style: AppText.h3),
-          const SizedBox(height: 12),
-          CachedStreamBuilder<List<Beasiswa>>(
-            create: () => getIt<BeasiswaRepository>().watchByNegara(kodeNegara),
-            builder: (context, snap) {
-              if (snap.hasError) return Text('Gagal memuat beasiswa.', style: muted);
-              if (!snap.hasData) {
-                return const Column(
+      child: CachedStreamBuilder<List<Beasiswa>>(
+        create: () => getIt<BeasiswaRepository>().watchByNegara(kodeNegara),
+        builder: (context, snap) {
+          final list = snap.data;
+          final lebih = list != null && list.length > maks;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionHeader(
+                title: 'Beasiswa di $namaNegara',
+                trailing: lebih ? 'Lihat semua (${list.length})' : null,
+                // go, bukan push: pindah ke tab Beasiswa dengan filter negara ini.
+                onTrailingTap: lebih ? () => context.go(Routes.beasiswaNegara(kodeNegara)) : null,
+              ),
+              const SizedBox(height: 12),
+              if (snap.hasError)
+                Text('Gagal memuat beasiswa.', style: muted)
+              else if (list == null)
+                const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SkeletonBox(width: 200, height: 14),
                     SizedBox(height: 8),
                     SkeletonBox(width: 120, height: 12),
                   ],
-                );
-              }
-              final list = snap.data!;
-              if (list.isEmpty) {
-                return Text('Belum ada beasiswa yang dibuka untuk $namaNegara.', style: muted);
-              }
-              return Column(
-                children: [
-                  for (final (i, b) in list.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    _Baris(b),
-                  ],
+                )
+              else if (list.isEmpty)
+                Text('Belum ada beasiswa yang dibuka untuk $namaNegara.', style: muted)
+              else
+                for (final (i, b) in list.take(maks).indexed) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _Baris(b),
                 ],
-              );
-            },
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
