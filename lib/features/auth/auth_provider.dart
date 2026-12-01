@@ -98,6 +98,12 @@ class AuthProvider extends ChangeNotifier {
     return verified;
   }
 
+  Future<void> gantiEmail({required String passwordSekarang, required String emailBaru}) =>
+      _repo.gantiEmail(passwordSekarang: passwordSekarang, emailBaru: emailBaru);
+
+  Future<void> gantiPassword({required String passwordSekarang, required String passwordBaru}) =>
+      _repo.gantiPassword(passwordSekarang: passwordSekarang, passwordBaru: passwordBaru);
+
   void continueAsGuest() {
     _guest = true;
     if (_state is AuthSignedOut) _set(const AuthGuest());

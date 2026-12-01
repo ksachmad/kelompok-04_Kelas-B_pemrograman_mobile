@@ -65,6 +65,48 @@ class AuthRepository {
     }
   }
 
+  /// Mengirim link konfirmasi ke [emailBaru]. Email Auth baru berubah setelah link diklik;
+  /// sesi lama lalu dicabut dan pengguna login ulang dengan email baru.
+  Future<void> gantiEmail({required String passwordSekarang, required String emailBaru}) =>
+      _guard(() async {
+        final user = await _reautentikasi(passwordSekarang);
+        try {
+          await user.verifyBeforeUpdateEmail(emailBaru.trim());
+        } on FirebaseAuthException catch (e) {
+          if (e.code == 'email-already-in-use') {
+            throw const AuthFailure('Email ini sudah dipakai akun lain.');
+          }
+          rethrow;
+        }
+      });
+
+  Future<void> gantiPassword({required String passwordSekarang, required String passwordBaru}) =>
+      _guard(() async {
+        final user = await _reautentikasi(passwordSekarang);
+        await user.updatePassword(passwordBaru);
+      });
+
+  /// Firebase mewajibkan login baru-baru ini sebelum ganti email atau password.
+  Future<User> _reautentikasi(String password) async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) throw const AuthFailure('Sesi berakhir. Masuk lagi.');
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
+      );
+      return user;
+    } on FirebaseAuthException catch (e) {
+      if (const {
+        'invalid-credential',
+        'wrong-password',
+        'INVALID_LOGIN_CREDENTIALS',
+      }.contains(e.code)) {
+        throw const AuthFailure('Password sekarang salah.');
+      }
+      rethrow;
+    }
+  }
+
   Future<void> signOut() => _auth.signOut();
 
   Future<void> _createProfile(User user, String nama) {
