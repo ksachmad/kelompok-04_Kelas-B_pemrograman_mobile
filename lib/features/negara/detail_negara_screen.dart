@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +14,7 @@ import '../../data/models/negara.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_top_bar.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/foto_header.dart';
 import '../../widgets/info_tile.dart';
 import '../../widgets/kode_box.dart';
 import '../../widgets/list_row.dart';
@@ -135,7 +135,7 @@ class _KartuInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _FotoKota(foto: foto, kota: negara.ibuKota),
+          FotoHeader(foto: foto, judul: negara.ibuKota),
           Padding(padding: const EdgeInsets.all(18), child: _isi(muted, mataUang, kursData)),
         ],
       ),
@@ -202,81 +202,6 @@ class _KartuInfo extends StatelessWidget {
           Text('Kurs dari Frankfurter, ${kursData.tanggal.tanggal}', style: muted),
         ],
       ],
-    );
-  }
-}
-
-/// Foto ibu kota 16:9 di atas kartu info, dengan nama kota dan sumber foto.
-/// Tidak tampil kalau Wikipedia tidak punya fotonya.
-class _FotoKota extends StatelessWidget {
-  const _FotoKota({required this.foto, required this.kota});
-
-  final UiState<String?> foto;
-  final String? kota;
-
-  static const _sudut = BorderRadius.vertical(top: Radius.circular(AppRadius.card));
-
-  @override
-  Widget build(BuildContext context) {
-    // Sudut dibulatkan lewat decoration, bukan ClipRRect: di emulator Impeller
-    // ClipRRect tidak memotong gambar.
-    const skeleton = DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.neutralTint, borderRadius: _sudut),
-    );
-    if (foto is UiLoading) return const AspectRatio(aspectRatio: 16 / 9, child: skeleton);
-    final url = foto.dataOrNull;
-    if (url == null) return const SizedBox.shrink();
-    const putih = Colors.white;
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CachedNetworkImage(
-            imageUrl: url,
-            imageBuilder: (_, img) => DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: _sudut,
-                image: DecorationImage(image: img, fit: BoxFit.cover),
-              ),
-            ),
-            placeholder: (_, _) => skeleton,
-            errorWidget: (_, _, _) => const DecoratedBox(
-              decoration: BoxDecoration(color: AppColors.neutralTint, borderRadius: _sudut),
-              child: Icon(AppIcons.globe, color: AppColors.inkMuted),
-            ),
-          ),
-          // Lapisan gelap netral supaya teks putih terbaca (bukan gradient Rute).
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: _sudut,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0.45, 1],
-                colors: [Color(0x00000000), Color(0x99000000)],
-              ),
-            ),
-          ),
-          Positioned(
-            left: 18,
-            right: 18,
-            bottom: 12,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Text(kota ?? '', style: AppText.h3.copyWith(color: putih)),
-                ),
-                Text(
-                  'Foto: Wikipedia',
-                  style: AppText.caption.copyWith(color: putih.withValues(alpha: 0.8)),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
