@@ -74,7 +74,15 @@ class BeasiswaCard extends StatelessWidget {
                             children: [
                               const Icon(AppIcons.calendar, size: 16, color: AppColors.inkMuted),
                               const SizedBox(width: 6),
-                              Text(b.deadline.tanggal, style: muted),
+                              // Fleksibel supaya tidak meluap saat ukuran font HP diperbesar.
+                              Flexible(
+                                child: Text(
+                                  b.deadline.tanggal,
+                                  style: muted,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                     ),
