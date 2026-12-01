@@ -27,7 +27,7 @@ import '../auth/auth_provider.dart';
 import '../auth/auth_state.dart';
 import '../negara/jelajah_provider.dart';
 import 'detail_kampus_provider.dart';
-import 'widgets/beasiswa_negara_card.dart';
+import '../beasiswa/widgets/beasiswa_negara_card.dart';
 
 class DetailKampusScreen extends StatelessWidget {
   const DetailKampusScreen({super.key, required this.id});

@@ -19,6 +19,7 @@ import '../../widgets/list_row.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/sliver_list_card.dart';
+import '../beasiswa/widgets/beasiswa_negara_card.dart';
 import '../kampus/widgets/kampus_row.dart';
 import 'detail_negara_provider.dart';
 import 'jelajah_provider.dart';
@@ -74,6 +75,8 @@ class _Isi extends StatelessWidget {
             sliver: SliverList.list(
               children: [
                 _KartuInfo(negara: negara, kurs: detail.kurs),
+                const SizedBox(height: 16),
+                BeasiswaNegaraCard(kodeNegara: negara.kode, namaNegara: negara.nama),
                 const SizedBox(height: 24),
                 SectionHeader(title: 'Kampus di ${negara.nama}', trailing: jumlah),
                 const SizedBox(height: 16),

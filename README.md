@@ -6,7 +6,7 @@ Projek akhir mata kuliah Pemrograman Mobile, Kelompok 04 Kelas B.
 
 ## Fitur
 
-- **Jelajah negara**: daftar negara per benua (Countries GraphQL), detail negara dengan ibu kota, bahasa, mata uang, dan kurs ke rupiah.
+- **Jelajah negara**: daftar negara per benua (Countries GraphQL), detail negara dengan ibu kota, bahasa, mata uang, kurs ke rupiah, dan beasiswa yang masih buka di negara itu.
 - **Kampus**: lebih dari 10.000 kampus dari dataset Hipo. Dataset diunduh sekali, di-parse di isolate, lalu disimpan ke SQLite. Pencarian memakai debounce.
 - **Beasiswa**: daftar dan detail beasiswa dengan filter negara dan jenjang (S1/S2/S3). Badge deadline berubah warna saat sisa waktunya 30 hari atau kurang.
 - **Ikuti beasiswa**: pengingat lokal H-30, H-7, H-1, dan hari-H pukul 08.00. Izin notifikasi baru diminta saat pertama kali mengikuti beasiswa. Mengetuk pengingat membuka detail beasiswanya.
