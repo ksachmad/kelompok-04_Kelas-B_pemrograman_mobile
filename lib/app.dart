@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/di/locator.dart';
+import 'core/notifikasi/notifikasi_service.dart';
 import 'core/router/app_router.dart';
+import 'core/router/redirect.dart';
+import 'core/router/routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/beasiswa/beasiswa_provider.dart';
@@ -22,9 +25,30 @@ class StudiLuarApp extends StatefulWidget {
 class _StudiLuarAppState extends State<StudiLuarApp> {
   late final AuthProvider _auth = AuthProvider(getIt());
   late final GoRouter _router = createRouter(_auth, getIt(), getIt());
+  final _tujuanNotifikasi = getIt<NotifikasiService>().tujuanBeasiswa;
+
+  @override
+  void initState() {
+    super.initState();
+    _tujuanNotifikasi.addListener(_bukaTujuanNotifikasi);
+    _router.routerDelegate.addListener(_bukaTujuanNotifikasi);
+  }
+
+  /// Membuka detail beasiswa dari notifikasi pengingat yang diketuk. Kalau aplikasi baru
+  /// dibuka, tunggu sampai splash, onboarding, dan login selesai.
+  void _bukaTujuanNotifikasi() {
+    final id = _tujuanNotifikasi.value;
+    final posisi = _router.routerDelegate.currentConfiguration;
+    if (id == null || posisi.isEmpty || !siapBukaDariNotifikasi(posisi.uri.path)) return;
+    _tujuanNotifikasi.value = null;
+    // Jangan navigasi di tengah notifikasi router.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _router.push(Routes.detailBeasiswa(id)));
+  }
 
   @override
   void dispose() {
+    _tujuanNotifikasi.removeListener(_bukaTujuanNotifikasi);
+    _router.routerDelegate.removeListener(_bukaTujuanNotifikasi);
     _router.dispose();
     _auth.dispose();
     super.dispose();
