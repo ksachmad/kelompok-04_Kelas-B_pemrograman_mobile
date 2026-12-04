@@ -101,7 +101,7 @@ Format: `negara_<KODE>`, misalnya `negara_JP`.
 ```bash
 npm install
 
-# Uji rules (butuh Java 11+). Emulator diunduh otomatis pertama kali.
+# Uji rules (butuh Node.js 20+ dan JDK 21). Emulator diunduh otomatis pertama kali.
 npm test
 
 # Deploy rules + index ke project Firebase

@@ -24,7 +24,7 @@ Projek akhir mata kuliah Pemrograman Mobile, Kelompok 04 Kelas B.
 | State management | Provider + ChangeNotifier. RxDart (`debounceTime` + `switchMap`) untuk pencarian |
 | Advance Dart | `compute()` untuk parsing dataset kampus, sealed class `AuthState` dan `UiState<T>`, `FirestoreRepository<T>` generik, Stream Firestore, extension method |
 | Push notification | Topic FCM per negara + notifikasi lokal terjadwal (`flutter_local_notifications`) |
-| API open source | Countries GraphQL, dataset kampus Hipo, Frankfurter (kurs), flagcdn (bendera), Wikipedia (foto ibu kota) |
+| API open source | Countries GraphQL, dataset kampus Hipo, Frankfurter (kurs), flagcdn (bendera), Wikipedia dan Wikidata (foto ibu kota, info kampus) |
 | Authentication & authorization | Firebase Auth + role di `users/{uid}` + redirect `go_router` + Security Rules |
 | Materi tambahan | SQLite (`sqflite`), dependency injection (`get_it`), unit test dan widget test |
 
@@ -38,6 +38,10 @@ Projek akhir mata kuliah Pemrograman Mobile, Kelompok 04 Kelas B.
 | JDK | 17 | Bawaan Android Studio sudah cukup |
 | Android SDK | Platform 37 | Lewat Android Studio → SDK Manager. Kalau belum terpasang, Gradle mengunduhnya saat build pertama |
 | Perangkat | Android 7.0 ke atas | HP fisik atau emulator **dengan Google Play Services**, karena FCM membutuhkannya |
+| Node.js | 20+ | Opsional, hanya untuk perintah di folder `firebase/` (tes rules, seed, make-admin, kirim-info) |
+| JDK | 21 | Opsional, hanya untuk tes Security Rules (emulator Firestore). Set per terminal: `$env:JAVA_HOME = "C:\path\ke\jdk-21"` |
+
+`adb` ada di `<Android SDK>/platform-tools`. Tambahkan folder itu ke PATH kalau perintah `adb` tidak dikenali.
 
 Pasang FVM sekali saja:
 
@@ -75,7 +79,7 @@ adb connect 127.0.0.1:<port>      # port ada di pengaturan emulator
 fvm flutter run -d 127.0.0.1:<port>
 ```
 
-Pembukaan pertama butuh internet karena aplikasi mengunduh data negara dan dataset kampus (sekitar 2 MB). Setelah itu data kampus dibaca dari SQLite.
+Pembukaan pertama butuh internet karena aplikasi mengunduh data negara, dataset kampus (sekitar 2 MB), dan font. Setelah itu data kampus dibaca dari SQLite.
 
 ### 4. Build APK
 
@@ -112,9 +116,10 @@ lib/
   data/        model, repository, sumber data (API, Firestore, SQLite)
   features/    satu folder per fitur: auth, onboarding, negara, kampus, beasiswa, incaran, profil, admin
   widgets/     komponen UI yang dipakai ulang
-test/          unit test (redirect, model, filter beasiswa, jadwal pengingat, topic FCM)
-  widget/      widget test (form login, Profil per peran, badge deadline, kartu beasiswa)
-firebase/      Security Rules, index, skrip seed dan make-admin, tes rules
+test/          unit test (redirect, validator, parsing data, filter beasiswa, jadwal pengingat, topic FCM, tujuan notifikasi, Wikidata)
+  widget/      widget test (form login, Profil per peran, badge deadline, kartu beasiswa, ChipBar)
+firebase/      Security Rules, index, skrip seed, make-admin, kirim-info, tes rules
+docs/laporan/  laporan projek akhir dan screenshot
 ```
 
 Skema Firestore, aturan akses, dan cara deploy rules ada di [firebase/README.md](firebase/README.md).
@@ -127,8 +132,38 @@ fvm flutter test                  # unit test dan widget test
 
 cd firebase
 npm install
-npm test                          # tes Security Rules, butuh Java 11+ untuk emulator Firestore
+npm test                          # tes Security Rules, butuh JDK 21 untuk emulator Firestore
 ```
+
+## Pakai project Firebase sendiri (opsional)
+
+Konfigurasi di repo terhubung ke project Firebase StudiLuar. Itu cukup untuk menjalankan dan mencoba aplikasi sebagai tamu atau pelajar. Kalau tim lain ingin punya admin, data, dan broadcast sendiri, buat project baru:
+
+1. Di [Firebase Console](https://console.firebase.google.com), buat project (paket Spark, gratis), lalu aktifkan:
+   - **Authentication** → Sign-in method → **Email/Password**. Di **Templates**, ubah bahasa template ke Bahasa Indonesia.
+   - **Firestore Database** (mode production).
+   - **Cloud Messaging** sudah aktif otomatis.
+2. Hubungkan aplikasi ke project baru. Perintah ini menimpa `lib/firebase_options.dart` dan `android/app/google-services.json`:
+   ```powershell
+   dart pub global activate flutterfire_cli
+   flutterfire configure --platforms android --android-package-name id.studiluar
+   ```
+3. Deploy rules dan index:
+   ```powershell
+   cd firebase
+   npm install
+   npx firebase login
+   npx firebase use --add          # pilih project baru
+   npm run deploy:rules
+   ```
+4. Unduh **service account key** (Project settings → Service accounts → Generate new private key). Simpan **di luar repo** dan jangan di-commit. Lalu:
+   ```powershell
+   $env:GOOGLE_APPLICATION_CREDENTIALS = "C:\Users\nama\keys\studiluar-admin.json"
+   npm run seed                              # 7 beasiswa contoh
+   npm run make-admin -- email@kamu.com      # register & verifikasi email di aplikasi dulu
+   ```
+
+Detail skema data dan semua skrip ada di [firebase/README.md](firebase/README.md).
 
 ## Kendala yang sering muncul
 
